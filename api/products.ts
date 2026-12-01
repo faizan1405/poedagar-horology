@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { isAdminAuthenticated, readJsonBody, sendJson } from './_lib/auth';
-import { listProducts, upsertProduct, type ProductRecord } from './_lib/store';
+import { isAdminAuthenticated, readJsonBody, sendJson } from './_lib/auth.js';
+import { listProducts, upsertProduct, type ProductRecord } from './_lib/store.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url || '/api/products', 'http://localhost');

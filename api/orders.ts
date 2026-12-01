@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { isAdminAuthenticated, readJsonBody, sendJson } from './_lib/auth';
+import { isAdminAuthenticated, readJsonBody, sendJson } from './_lib/auth.js';
 import {
   createOrder,
   getStoreSettings,
@@ -7,7 +7,7 @@ import {
   listProducts,
   updateOrderStatus,
   type OrderStatus,
-} from './_lib/store';
+} from './_lib/store.js';
 
 interface CheckoutBody {
   customerName: string;

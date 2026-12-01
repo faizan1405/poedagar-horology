@@ -1,11 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { isAdminAuthenticated, readJsonBody, sendJson } from './_lib/auth';
+import { isAdminAuthenticated, readJsonBody, sendJson } from './_lib/auth.js';
 import {
   createEnquiry,
   listEnquiries,
   updateEnquiryStatus,
   type EnquiryRecord,
-} from './_lib/store';
+} from './_lib/store.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET') {

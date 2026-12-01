@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { isAdminAuthenticated, readJsonBody, sendJson } from './_lib/auth';
-import { getStoreSettings, updateStoreSettings, type StoreSettings } from './_lib/store';
+import { isAdminAuthenticated, readJsonBody, sendJson } from './_lib/auth.js';
+import { getStoreSettings, updateStoreSettings, type StoreSettings } from './_lib/store.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET') {
