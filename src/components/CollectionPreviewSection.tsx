@@ -107,10 +107,14 @@ export function CollectionPreviewSection({
     window.setTimeout(() => setJustAdded(false), 1200);
   };
 
-  const activePhoto = selectedWatch.gallery[activePhotoIdx] ?? selectedWatch.gallery[0];
+  const fallbackPhoto = { src: selectedWatch.image, label: selectedWatch.name, caption: selectedWatch.subtitle };
+  const activePhoto = selectedWatch.gallery[activePhotoIdx] ?? selectedWatch.gallery[0] ?? fallbackPhoto;
   const secondaryPhoto =
-    selectedWatch.gallery[(activePhotoIdx + 1) % selectedWatch.gallery.length] ??
-    selectedWatch.gallery[0];
+    (selectedWatch.gallery.length > 0
+      ? selectedWatch.gallery[(activePhotoIdx + 1) % selectedWatch.gallery.length]
+      : undefined) ??
+    selectedWatch.gallery[0] ??
+    fallbackPhoto;
 
   return (
     <section

@@ -79,7 +79,8 @@ export function WatchDetailPage({
     { scope: pageRef, dependencies: [watch.slug] }
   );
 
-  const currentPhoto = watch.gallery[photoIdx] ?? watch.gallery[0];
+  const fallbackPhoto = { src: watch.image, label: watch.name, caption: watch.subtitle };
+  const currentPhoto = watch.gallery[photoIdx] ?? watch.gallery[0] ?? fallbackPhoto;
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0]?.clientX ?? null;
