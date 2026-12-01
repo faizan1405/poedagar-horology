@@ -1,0 +1,102 @@
+﻿@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond Variable", Georgia, serif;
+  --font-sans: "Instrument Sans Variable", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --color-ivory: #F6F2EA;
+  --color-stone: #EAE3D5;
+  --color-charcoal: #17171A;
+  --color-graphite: #242429;
+  --color-champagne: #C9A96E;
+  --color-gold-deep: #8B6524;
+  --color-muted-ink: #5A554C;
+}
+
+:root {
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font-sans);
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+  background-color: #F6F2EA;
+  color: #17171A;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  background-color: #F6F2EA;
+  color: #17171A;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature V1.0 Left-to-Right Hairline Nav Underline */
+.nav-link-underline {
+  position: relative;
+}
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background-color: #8B6524;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 280ms var(--ease-editorial);
+}
+.nav-link-underline:hover::after,
+.nav-link-underline[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Signature V1.0 Directional Button Fill Sweep */
+.btn-fill-slide {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-fill-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--fill-bg, #8B6524);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 320ms var(--ease-editorial);
+  z-index: -1;
+}
+.btn-fill-slide:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
