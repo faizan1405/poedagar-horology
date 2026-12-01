@@ -1,18 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { EXPLODED_CALLOUTS } from '../data/watches';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-/**
- * Deterministic 5-stage explosion curve:
- *  0.00 - 0.15 : 0 (100% Assembled)
- *  0.15 - 0.45 : smooth ease 0 -> 1 (Gradual Separation)
- *  0.45 - 0.60 : 1 (Peak Exploded Inspection)
- *  0.60 - 0.90 : smooth ease 1 -> 0 (Smooth Reassembly)
- *  0.90 - 1.00 : 0 (100% Assembled, identical to 0%)
- */
 function getExplosionFactor(progress: number): number {
   if (progress <= 0.15) return 0;
   if (progress < 0.45) {
@@ -41,6 +34,55 @@ function getStageLabel(progress: number): StageLabel {
   return 'Reassembling';
 }
 
+interface LayerSpec {
+  id: string;
+  src: string;
+  relW: number;
+  relH: number;
+  baseX: number;
+  baseY: number;
+  explodeY: number;
+  explodeScale: number;
+  shadowBlur: number;
+  shadowY: number;
+}
+
+const LAYER_SPECS: LayerSpec[] = [
+  { id: 'caseback', src: '/assets/layers/caseback.png', relW: 0.79, relH: 0.85, baseX: 0, baseY: 0, explodeY: 0.92, explodeScale: 0.02, shadowBlur: 24, shadowY: 16 },
+  { id: 'quartz', src: '/assets/layers/quartz.png', relW: 0.67, relH: 0.57, baseX: 0, baseY: 0, explodeY: 0.48, explodeScale: 0.04, shadowBlur: 22, shadowY: 14 },
+  { id: 'strap_top', src: '/assets/layers/strap_top.png', relW: 0.45, relH: 0.64, baseX: 0, baseY: -0.64, explodeY: -0.45, explodeScale: 0.0, shadowBlur: 18, shadowY: 10 },
+  { id: 'strap_bot', src: '/assets/layers/strap_bot.png', relW: 0.45, relH: 0.64, baseX: 0, baseY: 0.64, explodeY: 0.62, explodeScale: 0.0, shadowBlur: 18, shadowY: 10 },
+  { id: 'case', src: '/assets/layers/case.png', relW: 1.0, relH: 1.09, baseX: 0.036, baseY: 0, explodeY: 0.04, explodeScale: 0.02, shadowBlur: 28, shadowY: 18 },
+  { id: 'dial', src: '/assets/layers/dial.png', relW: 0.81, relH: 0.81, baseX: 0, baseY: 0, explodeY: -0.32, explodeScale: 0.04, shadowBlur: 26, shadowY: 16 },
+  { id: 'hands', src: '/assets/layers/hands.png', relW: 0.45, relH: 0.55, baseX: -0.07, baseY: -0.06, explodeY: -0.56, explodeScale: 0.06, shadowBlur: 16, shadowY: 12 },
+  { id: 'bezel', src: '/assets/layers/bezel.png', relW: 0.915, relH: 0.915, baseX: 0, baseY: 0, explodeY: -0.78, explodeScale: 0.05, shadowBlur: 24, shadowY: 16 },
+  { id: 'crystal', src: '/assets/layers/crystal.png', relW: 0.895, relH: 0.895, baseX: 0, baseY: 0, explodeY: -1.04, explodeScale: 0.06, shadowBlur: 20, shadowY: 14 },
+];
+
+/** Pre-feathers outer ends of strap_top & strap_bot so they taper into the studio background. */
+function makeTaperedStrap(img: HTMLImageElement, fadeTop: boolean): HTMLCanvasElement {
+  const off = document.createElement('canvas');
+  off.width = img.naturalWidth;
+  off.height = img.naturalHeight;
+  const octx = off.getContext('2d');
+  if (!octx) return off;
+  octx.drawImage(img, 0, 0);
+  octx.globalCompositeOperation = 'destination-in';
+  const g = octx.createLinearGradient(0, 0, 0, off.height);
+  if (fadeTop) {
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(0.28, 'rgba(0,0,0,1)');
+    g.addColorStop(1, 'rgba(0,0,0,1)');
+  } else {
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(0.72, 'rgba(0,0,0,1)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+  }
+  octx.fillStyle = g;
+  octx.fillRect(0, 0, off.width, off.height);
+  return off;
+}
+
 export function ExplodedWatchSection() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -53,147 +95,170 @@ export function ExplodedWatchSection() {
       : 0
   );
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const section = sectionRef.current;
-    if (!canvas || !section) return;
+  useGSAP(
+    () => {
+      const canvas = canvasRef.current;
+      const section = sectionRef.current;
+      if (!canvas || !section) return;
 
-    const ctx2d = canvas.getContext('2d');
-    if (!ctx2d) return;
+      const ctx2d = canvas.getContext('2d');
+      if (!ctx2d) return;
 
-    const assembledImg = new Image();
-    const explodedImg = new Image();
-    assembledImg.src = '/assets/watch-gold-assembled.jpg';
-    explodedImg.src = '/assets/watch-gold-exploded.jpg';
+      const loaded: Record<string, HTMLImageElement | HTMLCanvasElement> = {};
+      let readyCount = 0;
+      let currentProgress =
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.52 : 0;
 
-    let loadedCount = 0;
-    let currentProgress =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.52 : 0;
+      const renderFrame = (p: number) => {
+        if (readyCount < LAYER_SPECS.length) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
 
-    const drawContain = (
-      img: HTMLImageElement,
-      rect: DOMRect,
-      alpha: number,
-      scale: number,
-      yOffset: number
-    ) => {
-      if (alpha <= 0.005 || !img.complete || img.naturalWidth === 0) return;
-      const imgAspect = img.naturalWidth / img.naturalHeight;
-      const maxH = rect.height * 0.9;
-      const maxW = rect.width * 0.92;
-      let drawH = maxH;
-      let drawW = drawH * imgAspect;
-      if (drawW > maxW) {
-        drawW = maxW;
-        drawH = drawW / imgAspect;
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        ctx2d.save();
+        ctx2d.scale(dpr, dpr);
+        ctx2d.clearRect(0, 0, rect.width, rect.height);
+
+        const factor = getExplosionFactor(p);
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const unit = Math.min(rect.width * 0.36, rect.height * 0.255);
+
+        // Studio radial spotlight behind watch
+        const grad = ctx2d.createRadialGradient(
+          cx,
+          cy,
+          12,
+          cx,
+          cy,
+          Math.min(rect.width, rect.height) * 0.48
+        );
+        grad.addColorStop(0, `rgba(201, 169, 110, ${0.12 + factor * 0.1})`);
+        grad.addColorStop(0.55, 'rgba(36, 36, 41, 0.35)');
+        grad.addColorStop(1, 'rgba(23, 23, 26, 0)');
+        ctx2d.fillStyle = grad;
+        ctx2d.fillRect(0, 0, rect.width, rect.height);
+
+        // Hairline central assembly axis during separation
+        if (factor > 0.05) {
+          ctx2d.save();
+          ctx2d.strokeStyle = `rgba(201, 169, 110, ${0.28 * factor})`;
+          ctx2d.lineWidth = 1;
+          ctx2d.setLineDash([4, 6]);
+          ctx2d.beginPath();
+          ctx2d.moveTo(cx, cy - unit * 1.45 * factor);
+          ctx2d.lineTo(cx, cy + unit * 1.35 * factor);
+          ctx2d.stroke();
+          ctx2d.restore();
+        }
+
+        for (const layer of LAYER_SPECS) {
+          const img = loaded[layer.id];
+          if (!img) continue;
+
+          if ((layer.id === 'caseback' || layer.id === 'quartz') && factor === 0) {
+            continue;
+          }
+
+          const s = 1 + layer.explodeScale * factor;
+          const dw = layer.relW * unit * s;
+          const dh = layer.relH * unit * s;
+          const x = cx + layer.baseX * unit - dw / 2;
+          const y = cy + (layer.baseY + layer.explodeY * factor) * unit - dh / 2;
+
+          ctx2d.save();
+          // Soft ambient occlusion & floating depth shadow
+          ctx2d.shadowColor = `rgba(0, 0, 0, ${0.45 + 0.25 * factor})`;
+          ctx2d.shadowBlur = layer.shadowBlur * (0.45 + 0.55 * factor);
+          ctx2d.shadowOffsetY = layer.shadowY * (0.35 + 0.65 * factor);
+
+          ctx2d.drawImage(img, x, y, dw, dh);
+
+          // Add subtle angled glass sheen over the crystal layer
+          if (layer.id === 'crystal') {
+            ctx2d.shadowColor = 'transparent';
+            ctx2d.beginPath();
+            ctx2d.ellipse(x + dw / 2, y + dh / 2, dw * 0.48, dh * 0.48, 0, 0, Math.PI * 2);
+            ctx2d.clip();
+            const sheen = ctx2d.createLinearGradient(x, y, x + dw, y + dh);
+            sheen.addColorStop(0.15, 'rgba(255, 255, 255, 0)');
+            sheen.addColorStop(0.38, 'rgba(255, 255, 255, 0.14)');
+            sheen.addColorStop(0.52, 'rgba(255, 255, 255, 0.03)');
+            sheen.addColorStop(0.85, 'rgba(255, 255, 255, 0)');
+            ctx2d.fillStyle = sheen;
+            ctx2d.fillRect(x, y, dw, dh);
+          }
+
+          ctx2d.restore();
+        }
+
+        ctx2d.restore();
+      };
+
+      for (const spec of LAYER_SPECS) {
+        const img = new Image();
+        img.src = spec.src;
+        img.onload = () => {
+          if (spec.id === 'strap_top') {
+            loaded[spec.id] = makeTaperedStrap(img, true);
+          } else if (spec.id === 'strap_bot') {
+            loaded[spec.id] = makeTaperedStrap(img, false);
+          } else {
+            loaded[spec.id] = img;
+          }
+          readyCount += 1;
+          if (readyCount === LAYER_SPECS.length) {
+            renderFrame(currentProgress);
+          }
+        };
       }
 
-      const dw = drawW * scale;
-      const dh = drawH * scale;
-      const dx = (rect.width - dw) / 2;
-      const dy = (rect.height - dh) / 2 + yOffset;
-
-      ctx2d.save();
-      ctx2d.globalAlpha = alpha;
-      ctx2d.drawImage(img, dx, dy, dw, dh);
-      ctx2d.restore();
-    };
-
-    const renderFrame = (p: number) => {
-      if (loadedCount < 2) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      const targetW = Math.round(rect.width * dpr);
-      const targetH = Math.round(rect.height * dpr);
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        return;
       }
 
-      ctx2d.save();
-      ctx2d.scale(dpr, dpr);
-      ctx2d.clearRect(0, 0, rect.width, rect.height);
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: '+=200%',
+        pin: true,
+        scrub: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        refreshPriority: 1,
+        onUpdate: (self) => {
+          currentProgress = self.progress;
+          setProgress(self.progress);
+          renderFrame(self.progress);
+        },
+      });
 
-      const factor = getExplosionFactor(p);
+      let resizeTimer: number | undefined;
+      const handleResize = () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          ScrollTrigger.refresh();
+          renderFrame(currentProgress);
+        }, 150);
+      };
+      window.addEventListener('resize', handleResize);
 
-      // Subtle champagne halo behind the watch
-      const grad = ctx2d.createRadialGradient(
-        rect.width / 2,
-        rect.height / 2,
-        16,
-        rect.width / 2,
-        rect.height / 2,
-        Math.min(rect.width, rect.height) * 0.48
-      );
-      grad.addColorStop(0, `rgba(201, 169, 110, ${0.06 + factor * 0.1})`);
-      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx2d.fillStyle = grad;
-      ctx2d.fillRect(0, 0, rect.width, rect.height);
-
-      // Pure assembled state at 0-15% and 90-100%; smooth dual-keyframe morph in between
-      const assembledAlpha = 1 - factor;
-      const explodedAlpha = factor;
-
-      drawContain(assembledImg, rect, assembledAlpha, 0.94 + factor * 0.05, 0);
-      drawContain(
-        explodedImg,
-        rect,
-        explodedAlpha,
-        0.92 + factor * 0.08,
-        (1 - factor) * 8
-      );
-
-      ctx2d.restore();
-    };
-
-    const onImgLoad = () => {
-      loadedCount += 1;
-      if (loadedCount === 2) {
-        renderFrame(currentProgress);
-      }
-    };
-    assembledImg.onload = onImgLoad;
-    explodedImg.onload = onImgLoad;
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      return;
-    }
-
-    const st = ScrollTrigger.create({
-      trigger: section,
-      start: 'top top',
-      end: '+=200%',
-      pin: true,
-      scrub: true,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      refreshPriority: 1,
-      onUpdate: (self) => {
-        currentProgress = self.progress;
-        setProgress(self.progress);
-        renderFrame(self.progress);
-      },
-    });
-
-    let resizeTimer: number | undefined;
-    const handleResize = () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => {
-        ScrollTrigger.refresh();
-        renderFrame(currentProgress);
-      }, 150);
-    };
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      window.clearTimeout(resizeTimer);
-      st.kill(false);
-    };
-  }, []);
+      return () => {
+        window.removeEventListener('resize', handleResize);
+        window.clearTimeout(resizeTimer);
+        st.kill(false);
+      };
+    },
+    { scope: wrapperRef }
+  );
 
   const stageLabel = getStageLabel(progress);
   const activeCallout =
@@ -224,7 +289,7 @@ export function ExplodedWatchSection() {
             </h2>
 
             <p className="mt-4 text-sm leading-relaxed text-[#D8D2C7]">
-              Scroll from the assembled Noir &amp; Gold silhouette through component separation and back to its exact sealed form.
+              Scroll to independently separate the Hardlex crystal, gold-tone bezel, dauphine hands, Roman dial, 41mm steel case, illustrative quartz module, caseback, and two-tone bracelet—then reassemble them into one sealed timepiece.
             </p>
 
             {/* Active Callout Card */}
@@ -246,7 +311,7 @@ export function ExplodedWatchSection() {
             </div>
 
             <p className="mt-3 text-[11px] leading-relaxed text-[#D8D2C7]/75">
-              Illustrative visualization only: internal module imagery is editorial and does not represent a proprietary mechanical schematic.
+              Illustrative visualization only: internal movement and crystal layers are editorial representations rather than proprietary mechanical schematics.
             </p>
 
             {/* 4-Stage Progress Bar */}
@@ -276,12 +341,12 @@ export function ExplodedWatchSection() {
             </div>
           </div>
 
-          {/* Right Column: Dual-Keyframe Assembled <-> Exploded Canvas */}
-          <div className="order-1 relative flex h-[48vh] min-h-[340px] w-full items-center justify-center sm:h-[58vh] lg:order-2 lg:col-span-7 lg:h-[76vh]">
+          {/* Right Column: 9-Layer Studio-Lit Canvas */}
+          <div className="order-1 relative flex h-[50vh] min-h-[360px] w-full items-center justify-center sm:h-[60vh] lg:order-2 lg:col-span-7 lg:h-[78vh]">
             <canvas
               ref={canvasRef}
-              aria-label="Scroll-controlled assembled to exploded watch sequence"
-              className="h-full w-full mix-blend-lighten"
+              aria-label="Scroll-controlled 9-layer exploded and reassembled POEDAGAR watch"
+              className="h-full w-full"
             />
           </div>
         </div>

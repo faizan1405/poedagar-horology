@@ -23,7 +23,11 @@ export interface WatchEdition {
   bezelFinish: string;
   braceletFinish: string;
   accentHex: string;
-  demoPriceUsd: number;
+  pricePaise: number;
+  discountPaise: number;
+  isDemoPrice: boolean;
+  stockQty: number;
+  isArchived?: boolean;
   image: string;
   gallery: WatchGalleryPhoto[];
   complication: string;
@@ -46,7 +50,11 @@ export const WATCH_COLLECTION: WatchEdition[] = [
     bezelFinish: 'Polished Gold-Tone Bezel',
     braceletFinish: 'Two-Tone Silver & Gold Multi-Link Stainless Steel',
     accentHex: '#B8924A',
-    demoPriceUsd: 185,
+    pricePaise: 1499900,
+    discountPaise: 0,
+    isDemoPrice: true,
+    stockQty: 12,
+    isArchived: false,
     image: '/assets/watch-gold-front.jpg',
     gallery: [
       {
@@ -62,10 +70,10 @@ export const WATCH_COLLECTION: WatchEdition[] = [
         alt: 'POEDAGAR Noir & Gold Two-Tone three-quarter editorial view',
       },
       {
-        id: 'detail',
-        label: 'Isometric · Clasp & Dial',
-        src: '/assets/watch-gold-assembled.jpg',
-        alt: 'POEDAGAR Noir & Gold Two-Tone isometric view showing multi-link bracelet and clasp',
+        id: 'macro',
+        label: 'Macro · Dial & Bezel',
+        src: '/assets/watch-gold-macro.png',
+        alt: 'POEDAGAR Noir & Gold Two-Tone macro close-up of Roman numerals, crystal markers, and SUN 8 window',
       },
     ],
     complication: 'Day-Date Aperture (3 o’clock)',
@@ -118,7 +126,11 @@ export const WATCH_COLLECTION: WatchEdition[] = [
     bezelFinish: 'Polished Silver-Tone Bezel',
     braceletFinish: 'Silver-Tone Multi-Link Stainless Steel',
     accentHex: '#3A5E9C',
-    demoPriceUsd: 165,
+    pricePaise: 1299900,
+    discountPaise: 0,
+    isDemoPrice: true,
+    stockQty: 14,
+    isArchived: false,
     image: '/assets/watch-blue-travertine.jpg',
     gallery: [
       {
@@ -134,10 +146,10 @@ export const WATCH_COLLECTION: WatchEdition[] = [
         alt: 'POEDAGAR Midnight Blue Sunburst upright front studio view',
       },
       {
-        id: 'cushion',
-        label: 'Presentation · Cushion',
-        src: '/assets/watch-blue-cushion.jpg',
-        alt: 'POEDAGAR Midnight Blue Sunburst original presentation view',
+        id: 'macro',
+        label: 'Macro · Sunburst Dial',
+        src: '/assets/watch-blue-macro.png',
+        alt: 'POEDAGAR Midnight Blue Sunburst macro close-up of dial and faceted markers',
       },
     ],
     complication: 'Date Aperture (3 o’clock)',
@@ -181,7 +193,11 @@ export const WATCH_COLLECTION: WatchEdition[] = [
     bezelFinish: 'Polished Silver-Tone Bezel',
     braceletFinish: 'Silver-Tone Multi-Link Stainless Steel',
     accentHex: '#8E3E5D',
-    demoPriceUsd: 165,
+    pricePaise: 1299900,
+    discountPaise: 0,
+    isDemoPrice: true,
+    stockQty: 9,
+    isArchived: false,
     image: '/assets/watch-burgundy-front.jpg',
     gallery: [
       {
@@ -197,10 +213,10 @@ export const WATCH_COLLECTION: WatchEdition[] = [
         alt: 'POEDAGAR Burgundy Sunburst three-quarter studio view',
       },
       {
-        id: 'cushion',
-        label: 'Presentation · Cushion',
-        src: '/assets/watch-burgundy-cushion.jpg',
-        alt: 'POEDAGAR Burgundy Sunburst original presentation view',
+        id: 'macro',
+        label: 'Macro · Plum Dial',
+        src: '/assets/watch-burgundy-macro.png',
+        alt: 'POEDAGAR Burgundy Sunburst macro close-up of plum radial dial',
       },
     ],
     complication: 'Date Aperture (3 o’clock)',

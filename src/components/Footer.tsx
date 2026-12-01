@@ -4,10 +4,16 @@ import { WATCH_COLLECTION } from '../data/watches';
 interface FooterProps {
   onNavigateWatch: (slug: string) => void;
   onNavigateHome: () => void;
+  onNavigateAdmin: () => void;
   onOpenConcierge: () => void;
 }
 
-export function Footer({ onNavigateWatch, onNavigateHome, onOpenConcierge }: FooterProps) {
+export function Footer({
+  onNavigateWatch,
+  onNavigateHome,
+  onNavigateAdmin,
+  onOpenConcierge,
+}: FooterProps) {
   return (
     <footer className="border-t border-white/10 bg-[#17171A] py-16 text-[#F6F2EA]">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
@@ -64,7 +70,16 @@ export function Footer({ onNavigateWatch, onNavigateHome, onOpenConcierge }: Foo
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-[11px] text-[#D8D2C7]/70 sm:flex-row sm:items-center">
           <span className="font-mono-tech">POEDAGAR Horology Collection</span>
-          <span className="font-mono-tech">Demo Storefront · Placeholder Pricing Active</span>
+          <div className="flex items-center gap-4">
+            <span className="font-mono-tech">INR (₹) Storefront · Placeholder Pricing Active</span>
+            <button
+              type="button"
+              onClick={onNavigateAdmin}
+              className="font-mono-tech text-[#C9A96E] hover:underline"
+            >
+              Admin Console
+            </button>
+          </div>
         </div>
       </div>
     </footer>

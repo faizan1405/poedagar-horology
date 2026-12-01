@@ -7,17 +7,20 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Check, ShoppingBag, X } from 'lucide-react';
 import { WATCH_COLLECTION, type WatchEdition } from '../data/watches';
 import { useCart } from '../context/cart-context';
+import { formatInr } from '../lib/currency';
 import { MagneticButton } from './MagneticButton';
 import { TiltCard } from './TiltCard';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
 interface CollectionPreviewSectionProps {
+  products?: WatchEdition[];
   onSelectForConcierge: (watchName: string) => void;
   onNavigateWatch: (slug: string) => void;
 }
 
 export function CollectionPreviewSection({
+  products = WATCH_COLLECTION,
   onSelectForConcierge,
   onNavigateWatch,
 }: CollectionPreviewSectionProps) {
@@ -25,7 +28,8 @@ export function CollectionPreviewSection({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const clipImageRef = useRef<HTMLDivElement>(null);
 
-  const [selectedWatch, setSelectedWatch] = useState<WatchEdition>(WATCH_COLLECTION[0]);
+  const [selectedId, setSelectedId] = useState<string>(products[0]?.id ?? WATCH_COLLECTION[0].id);
+  const selectedWatch = products.find((w) => w.id === selectedId) ?? products[0] ?? WATCH_COLLECTION[0];
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [detailOpen, setDetailOpen] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
@@ -93,7 +97,7 @@ export function CollectionPreviewSection({
   );
 
   const handleSelectWatch = (watch: WatchEdition) => {
-    setSelectedWatch(watch);
+    setSelectedId(watch.id);
     setActivePhotoIdx(0);
   };
 
@@ -138,7 +142,7 @@ export function CollectionPreviewSection({
           {/* Left: 3D Tilt Selector Cards */}
           <div className="collection-reveal flex flex-col justify-between gap-4 lg:col-span-5">
             <div className="space-y-3">
-              {WATCH_COLLECTION.map((watch) => {
+              {products.map((watch) => {
                 const isSelected = selectedWatch.id === watch.id;
                 return (
                   <TiltCard key={watch.id} maxTilt={3.5}>
@@ -156,8 +160,10 @@ export function CollectionPreviewSection({
                           EDITION {watch.index}
                         </span>
                         <span className="font-mono-tech text-xs text-[#17171A]/75">
-                          ${watch.demoPriceUsd}{' '}
-                          <span className="text-[10px] text-[#5A554C]">DEMO</span>
+                          {formatInr(watch.pricePaise)}{' '}
+                          {watch.isDemoPrice && (
+                            <span className="text-[10px] text-[#5A554C]">DEMO</span>
+                          )}
                         </span>
                       </div>
                       <div className="font-display mt-2 text-2xl font-normal text-[#17171A]">
@@ -265,7 +271,8 @@ export function CollectionPreviewSection({
                     Verified Specifications
                   </span>
                   <span className="font-mono-tech text-xs font-medium text-[#17171A]">
-                    ${selectedWatch.demoPriceUsd} DEMO
+                    {formatInr(selectedWatch.pricePaise)}{' '}
+                    {selectedWatch.isDemoPrice ? 'DEMO' : ''}
                   </span>
                 </div>
                 <h3 className="font-display mt-2 text-3xl font-normal text-[#17171A]">

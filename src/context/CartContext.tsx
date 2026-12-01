@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { WatchEdition } from '../data/watches';
 import { CartContext, type CartItem } from './cart-context';
 
-const STORAGE_KEY = 'poedagar_demo_cart_v1';
+const STORAGE_KEY = 'poedagar_cart_inr_v1';
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => {
@@ -39,7 +39,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
           name: watch.name,
           subtitle: watch.subtitle,
           image: watch.gallery[0]?.src ?? watch.image,
-          demoPriceUsd: watch.demoPriceUsd,
+          pricePaise: watch.pricePaise,
+          discountPaise: watch.discountPaise,
+          isDemoPrice: watch.isDemoPrice,
           quantity: 1,
         },
       ];
@@ -62,7 +64,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clearCart = () => setItems([]);
 
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0);
-  const subtotal = items.reduce((sum, i) => sum + i.demoPriceUsd * i.quantity, 0);
+  const subtotalPaise = items.reduce((sum, i) => sum + i.pricePaise * i.quantity, 0);
+  const discountPaise = items.reduce((sum, i) => sum + i.discountPaise * i.quantity, 0);
+  const totalPaise = Math.max(0, subtotalPaise - discountPaise);
 
   return (
     <CartContext.Provider
@@ -70,7 +74,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         items,
         isOpen,
         totalCount,
-        subtotal,
+        subtotalPaise,
+        discountPaise,
+        totalPaise,
         openCart: () => setIsOpen(true),
         closeCart: () => setIsOpen(false),
         addItem,

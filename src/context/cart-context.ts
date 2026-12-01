@@ -7,7 +7,9 @@ export interface CartItem {
   name: string;
   subtitle: string;
   image: string;
-  demoPriceUsd: number;
+  pricePaise: number;
+  discountPaise: number;
+  isDemoPrice: boolean;
   quantity: number;
 }
 
@@ -15,7 +17,9 @@ export interface CartContextValue {
   items: CartItem[];
   isOpen: boolean;
   totalCount: number;
-  subtotal: number;
+  subtotalPaise: number;
+  discountPaise: number;
+  totalPaise: number;
   openCart: () => void;
   closeCart: () => void;
   addItem: (watch: WatchEdition) => void;

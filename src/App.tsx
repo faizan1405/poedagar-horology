@@ -9,29 +9,65 @@ import { ExplodedWatchSection } from './components/ExplodedWatchSection';
 import { CollectionPreviewSection } from './components/CollectionPreviewSection';
 import { CraftsmanshipSection } from './components/CraftsmanshipSection';
 import { WatchDetailPage } from './components/WatchDetailPage';
+import { AdminPanel } from './components/AdminPanel';
 import { Footer } from './components/Footer';
 import { ConciergeModal } from './components/ConciergeModal';
 import { CartDrawer } from './components/CartDrawer';
 import { CartProvider } from './context/CartContext';
-import { WATCH_COLLECTION } from './data/watches';
+import { WATCH_COLLECTION, type WatchEdition } from './data/watches';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function getSlugFromHash(): string | null {
-  const match = window.location.hash.match(/^#\/watch\/([a-z0-9-]+)$/);
-  return match ? match[1] : null;
+function getRouteFromHash(): { mode: 'home' | 'watch' | 'admin'; slug: string | null } {
+  const h = window.location.hash;
+  if (h === '#/admin') return { mode: 'admin', slug: null };
+  const match = h.match(/^#\/watch\/([a-z0-9-]+)$/);
+  if (match) return { mode: 'watch', slug: match[1] };
+  return { mode: 'home', slug: null };
 }
 
 function AppShell() {
-  const [activeSlug, setActiveSlug] = useState<string | null>(() => getSlugFromHash());
+  const [route, setRoute] = useState(getRouteFromHash);
+  const [products, setProducts] = useState<WatchEdition[]>(WATCH_COLLECTION);
   const [conciergeOpen, setConciergeOpen] = useState(false);
   const [conciergeWatch, setConciergeWatch] = useState<string | undefined>(undefined);
   const pendingSectionRef = useRef<string | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
+  const refreshProducts = useCallback(async () => {
+    try {
+      const res = await fetch('/api/products');
+      if (res.ok) {
+        const data = (await res.json()) as { products?: WatchEdition[] };
+        if (Array.isArray(data.products) && data.products.length > 0) {
+          setProducts(data.products);
+        }
+      }
+    } catch {
+      // static preview fallback
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/products')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { products?: WatchEdition[] } | null) => {
+        if (!cancelled && data && Array.isArray(data.products) && data.products.length > 0) {
+          setProducts(data.products);
+        }
+      })
+      .catch(() => {
+        // static preview fallback
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   useEffect(() => {
     const onHashChange = () => {
-      setActiveSlug(getSlugFromHash());
+      setRoute(getRouteFromHash());
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -60,13 +96,7 @@ function AppShell() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [activeSlug]);
-
-  const handleNavigateWatch = useCallback((slug: string) => {
-    window.location.hash = `#/watch/${slug}`;
-    setActiveSlug(slug);
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, []);
+  }, [route.mode, route.slug]);
 
   const scrollToSection = useCallback((sectionHash: string) => {
     window.setTimeout(() => {
@@ -94,12 +124,24 @@ function AppShell() {
     }
   }, [scrollToSection]);
 
+  const handleNavigateWatch = useCallback((slug: string) => {
+    window.location.hash = `#/watch/${slug}`;
+    setRoute({ mode: 'watch', slug });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const handleNavigateAdmin = useCallback(() => {
+    window.location.hash = '#/admin';
+    setRoute({ mode: 'admin', slug: null });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
   const handleNavigateHome = useCallback(
     (sectionHash?: string) => {
-      if (window.location.hash.startsWith('#/watch/')) {
+      if (window.location.hash.startsWith('#/')) {
         pendingSectionRef.current = sectionHash ?? null;
         window.history.replaceState(null, '', '#');
-        setActiveSlug(null);
+        setRoute({ mode: 'home', slug: null });
         return;
       }
       if (sectionHash) {
@@ -116,21 +158,35 @@ function AppShell() {
     setConciergeOpen(true);
   };
 
-  const activeWatch = activeSlug
-    ? WATCH_COLLECTION.find((w) => w.slug === activeSlug) ?? WATCH_COLLECTION[0]
-    : null;
+  const activeWatch =
+    route.mode === 'watch' && route.slug
+      ? products.find((w) => w.slug === route.slug) ?? products[0] ?? WATCH_COLLECTION[0]
+      : null;
 
   return (
     <div className="min-h-screen bg-[#F6F2EA] text-[#17171A]">
       <Header
-        activeSlug={activeSlug}
+        activeSlug={route.slug}
         onNavigateHome={handleNavigateHome}
         onNavigateWatch={handleNavigateWatch}
         onOpenConcierge={() => handleOpenConcierge(activeWatch?.name)}
       />
 
       <AnimatePresence mode="wait">
-        {activeWatch ? (
+        {route.mode === 'admin' ? (
+          <motion.main
+            key="admin"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <AdminPanel
+              onBackStorefront={() => handleNavigateHome()}
+              onProductsChanged={(updated) => setProducts(updated)}
+            />
+          </motion.main>
+        ) : activeWatch ? (
           <motion.main
             key={activeWatch.slug}
             initial={{ opacity: 0, y: 12 }}
@@ -158,6 +214,7 @@ function AppShell() {
             <HeroSection />
             <ExplodedWatchSection />
             <CollectionPreviewSection
+              products={products}
               onSelectForConcierge={(watchName) => handleOpenConcierge(watchName)}
               onNavigateWatch={handleNavigateWatch}
             />
@@ -169,10 +226,11 @@ function AppShell() {
       <Footer
         onNavigateWatch={handleNavigateWatch}
         onNavigateHome={() => handleNavigateHome()}
+        onNavigateAdmin={handleNavigateAdmin}
         onOpenConcierge={() => handleOpenConcierge(activeWatch?.name)}
       />
 
-      <CartDrawer />
+      <CartDrawer onOrderCompleted={refreshProducts} />
 
       <ConciergeModal
         key={conciergeWatch ?? 'default'}
