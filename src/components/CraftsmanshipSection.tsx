@@ -114,7 +114,7 @@ export function CraftsmanshipSection() {
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
           {/* Left Sticky Photographic Storytelling Frame */}
           <div className="craft-reveal lg:sticky lg:top-24 lg:col-span-5">
-            <p className="font-mono-tech text-[11px] tracking-[0.22em] text-[#8B6524] uppercase">
+            <p className="font-mono-tech text-[13px] tracking-[0.22em] text-[#8B6524] uppercase">
               Material &amp; Finish
             </p>
             <h2
@@ -138,7 +138,7 @@ export function CraftsmanshipSection() {
                   }`}
                 />
               ))}
-              <div className="font-mono-tech absolute right-3 bottom-3 left-3 flex items-center justify-between border border-[#17171A]/12 bg-[#F6F2EA]/90 px-3.5 py-2 text-[10px] tracking-[0.14em] text-[#17171A] uppercase backdrop-blur-sm">
+              <div className="font-mono-tech absolute right-3 bottom-3 left-3 flex items-center justify-between border border-[#17171A]/12 bg-[#F6F2EA]/90 px-3.5 py-2 text-xs tracking-[0.14em] text-[#17171A] uppercase backdrop-blur-sm">
                 <span>{PILLARS[activePillar].caption}</span>
                 <span className="text-[#8B6524]">{PILLARS[activePillar].number}</span>
               </div>
@@ -160,10 +160,10 @@ export function CraftsmanshipSection() {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono-tech text-[11px] tracking-[0.2em] text-[#8B6524]">
+                      <span className="font-mono-tech text-[13px] tracking-[0.2em] text-[#8B6524]">
                         {pillar.number}
                       </span>
-                      <span className="font-mono-tech text-[10px] tracking-[0.16em] text-[#5A554C] uppercase">
+                      <span className="font-mono-tech text-xs tracking-[0.16em] text-[#5A554C] uppercase">
                         {pillar.caption}
                       </span>
                     </div>

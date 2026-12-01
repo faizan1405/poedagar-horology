@@ -164,7 +164,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
             </div>
 
             {/* INR Checkout Notice */}
-            <div className="border-b border-[#17171A]/10 bg-[#EAE3D5] px-6 py-2.5 text-[11px] text-[#17171A]/80">
+            <div className="border-b border-[#17171A]/10 bg-[#EAE3D5] px-6 py-2.5 text-[13px] text-[#17171A]/80">
               <span className="font-mono-tech font-medium text-[#8B6524] uppercase">INR (₹) Storefront:</span>{' '}
               Payment gateway &amp; COD await owner activation.
             </div>
@@ -178,7 +178,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
                   className="py-8 text-center"
                 >
                   <CheckCircle2 className="mx-auto h-11 w-11 text-[#8B6524]" />
-                  <span className="font-mono-tech mt-3 inline-block border border-[#8B6524]/40 bg-[#EAE3D5] px-3 py-1 text-[11px] tracking-[0.16em] text-[#8B6524] uppercase">
+                  <span className="font-mono-tech mt-3 inline-block border border-[#8B6524]/40 bg-[#EAE3D5] px-3 py-1 text-[13px] tracking-[0.16em] text-[#8B6524] uppercase">
                     Order ID · {confirmation.orderCode}
                   </span>
                   <h3 className="font-display mt-3 text-3xl text-[#17171A]">
@@ -222,7 +222,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
                       setErrorMsg(null);
                       setCheckoutStep('cart');
                     }}
-                    className="font-mono-tech text-[11px] tracking-[0.14em] text-[#8B6524] uppercase hover:underline"
+                    className="font-mono-tech text-[13px] tracking-[0.14em] text-[#8B6524] uppercase hover:underline"
                   >
                     ← Back to Bag
                   </button>
@@ -235,7 +235,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
                   )}
 
                   <div>
-                    <label className="block text-[11px] tracking-[0.14em] text-[#17171A]/70 uppercase">
+                    <label className="block text-[13px] tracking-[0.14em] text-[#17171A]/70 uppercase">
                       Full Name *
                     </label>
                     <input
@@ -250,7 +250,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-[11px] tracking-[0.14em] text-[#17171A]/70 uppercase">
+                      <label className="block text-[13px] tracking-[0.14em] text-[#17171A]/70 uppercase">
                         Email *
                       </label>
                       <input
@@ -263,7 +263,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] tracking-[0.14em] text-[#17171A]/70 uppercase">
+                      <label className="block text-[13px] tracking-[0.14em] text-[#17171A]/70 uppercase">
                         Mobile (+91) *
                       </label>
                       <input
@@ -278,7 +278,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
                   </div>
 
                   <div>
-                    <label className="block text-[11px] tracking-[0.14em] text-[#17171A]/70 uppercase">
+                    <label className="block text-[13px] tracking-[0.14em] text-[#17171A]/70 uppercase">
                       Shipping Address *
                     </label>
                     <textarea
@@ -293,7 +293,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] tracking-[0.14em] text-[#17171A]/70 uppercase">
+                      <label className="block text-[13px] tracking-[0.14em] text-[#17171A]/70 uppercase">
                         PIN Code *
                       </label>
                       <input
@@ -307,7 +307,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] tracking-[0.14em] text-[#17171A]/70 uppercase">
+                      <label className="block text-[13px] tracking-[0.14em] text-[#17171A]/70 uppercase">
                         State *
                       </label>
                       <select
@@ -336,7 +336,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
 
                   {!sameBilling && (
                     <div>
-                      <label className="block text-[11px] tracking-[0.14em] text-[#17171A]/70 uppercase">
+                      <label className="block text-[13px] tracking-[0.14em] text-[#17171A]/70 uppercase">
                         Billing Address *
                       </label>
                       <textarea
@@ -350,7 +350,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
                     </div>
                   )}
 
-                  <div className="flex items-start gap-2 border border-[#17171A]/12 bg-[#EAE3D5]/70 p-3 text-[11px] text-[#5A554C]">
+                  <div className="flex items-start gap-2 border border-[#17171A]/12 bg-[#EAE3D5]/70 p-3 text-[13px] text-[#5A554C]">
                     <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#8B6524]" />
                     <span>
                       Online Payment Gateway &amp; Cash on Delivery are staged and awaiting owner gateway credentials &amp; policy confirmation. No real charge is collected.
@@ -381,7 +381,7 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
                               <div className="font-display text-lg leading-tight text-[#17171A]">
                                 {item.name}
                               </div>
-                              <div className="mt-0.5 text-[11px] text-[#17171A]/65">
+                              <div className="mt-0.5 text-[13px] text-[#17171A]/65">
                                 {item.subtitle}
                               </div>
                             </div>

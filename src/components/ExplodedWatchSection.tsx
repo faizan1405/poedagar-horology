@@ -212,44 +212,46 @@ export function ExplodedWatchSection() {
         ref={sectionRef}
         className="relative flex min-h-screen w-full items-center overflow-hidden border-t border-white/10 bg-[#17171A] py-12 text-[#F6F2EA]"
       >
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
-          {/* Left Column: Minimalist Editorial Typography (No Boxy Card) */}
-          <div className="order-2 flex flex-col justify-center lg:order-1 lg:col-span-4">
-            <div className="font-mono-tech mb-4 flex items-center gap-2.5 text-[10px] tracking-[0.22em] text-[#C9A96E] uppercase">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
+          {/* Left Column: Editorial Typography */}
+          <div className="order-2 flex flex-col justify-center lg:order-1 lg:col-span-5">
+            <div className="font-mono-tech mb-5 flex items-center gap-3 text-[clamp(12px,1vw,14px)] tracking-[0.2em] text-[#C9A96E] uppercase">
               <span>{stageLabel}</span>
-              <span className="h-px w-6 bg-[#C9A96E]/50" />
-              <span className="text-[#F6F2EA]">{Math.round(progress * 100)}%</span>
+              <span className="h-px w-8 bg-[#C9A96E]/60" />
+              <span className="text-[clamp(14px,1.2vw,18px)] font-semibold text-[#F6F2EA]">
+                {Math.round(progress * 100)}%
+              </span>
             </div>
 
-            <h2 className="font-display text-4xl leading-[1.02] font-normal tracking-[-0.02em] text-[#F6F2EA] sm:text-5xl">
+            <h2 className="font-display text-[clamp(2.5rem,5vw,5rem)] leading-[0.98] font-normal tracking-[-0.02em] text-[#F6F2EA]">
               Crafted in{' '}
               <span className="italic text-[#C9A96E]">Layers.</span>
             </h2>
 
             {/* Synchronized Single Editorial Callout */}
-            <div className="mt-8 border-l border-[#C9A96E]/50 pl-5 transition-all duration-300">
-              <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#C9A96E] uppercase">
+            <div className="mt-8 border-l-2 border-[#C9A96E]/70 pl-6 transition-all duration-300">
+              <div className="font-mono-tech text-[clamp(13px,1.15vw,16px)] font-medium tracking-[0.16em] text-[#C9A96E] uppercase">
                 {activeCallout.index} · {activeCallout.title}
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-[#D8D2C7]">
+              <p className="mt-3 text-[clamp(16px,1.35vw,20px)] leading-[1.65] text-[#EDE7DC]">
                 {activeCallout.detail}
               </p>
             </div>
 
             {/* Minimal Hairline Progress */}
-            <div className="mt-8 grid grid-cols-4 gap-2">
+            <div className="mt-9 grid grid-cols-4 gap-3">
               {EXPLODED_CALLOUTS.map((callout) => {
                 const isActive = activeCallout.id === callout.id;
                 return (
                   <div
                     key={callout.id}
-                    className={`border-t-2 pt-2 transition-colors ${
-                      isActive ? 'border-[#C9A96E]' : 'border-white/15'
+                    className={`border-t-2 pt-2.5 transition-colors ${
+                      isActive ? 'border-[#C9A96E]' : 'border-white/20'
                     }`}
                   >
                     <div
-                      className={`font-mono-tech text-[10px] tracking-[0.14em] ${
-                        isActive ? 'text-[#C9A96E]' : 'text-[#D8D2C7]/45'
+                      className={`font-mono-tech text-[clamp(12px,1vw,14px)] font-medium tracking-[0.14em] ${
+                        isActive ? 'text-[#C9A96E]' : 'text-[#D8D2C7]/70'
                       }`}
                     >
                       {callout.index}
@@ -259,13 +261,13 @@ export function ExplodedWatchSection() {
               })}
             </div>
 
-            <p className="mt-6 text-[11px] leading-relaxed text-[#D8D2C7]/60">
+            <p className="mt-7 text-[clamp(12px,0.95vw,14px)] leading-relaxed text-[#D8D2C7]/80">
               Illustrative component study; internal movement visuals are editorial representations.
             </p>
           </div>
 
           {/* Right Column: Dominant 3/4 Angled Watch Canvas */}
-          <div className="order-1 relative flex h-[54vh] min-h-[380px] w-full items-center justify-center sm:h-[66vh] lg:order-2 lg:col-span-8 lg:h-[86vh]">
+          <div className="order-1 relative flex h-[54vh] min-h-[380px] w-full items-center justify-center sm:h-[66vh] lg:order-2 lg:col-span-7 lg:h-[86vh]">
             <canvas
               ref={canvasRef}
               aria-label="Scroll-controlled three-quarter exploded and assembled POEDAGAR watch"

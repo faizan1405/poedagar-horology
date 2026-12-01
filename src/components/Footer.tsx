@@ -32,7 +32,7 @@ export function Footer({
           </div>
 
           <div className="md:col-span-4">
-            <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#C9A96E] uppercase">
+            <div className="font-mono-tech text-xs tracking-[0.2em] text-[#C9A96E] uppercase">
               Timepiece Editions
             </div>
             <ul className="mt-4 space-y-2.5 text-xs text-[#D8D2C7]/80">
@@ -51,7 +51,7 @@ export function Footer({
           </div>
 
           <div className="md:col-span-3">
-            <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#C9A96E] uppercase">
+            <div className="font-mono-tech text-xs tracking-[0.2em] text-[#C9A96E] uppercase">
               Private Concierge
             </div>
             <p className="mt-4 text-xs leading-relaxed text-[#D8D2C7]/80">
@@ -60,7 +60,7 @@ export function Footer({
             <button
               type="button"
               onClick={onOpenConcierge}
-              className="group mt-4 inline-flex items-center gap-2 border border-[#C9A96E]/45 px-4 py-2.5 text-[11px] tracking-[0.16em] text-[#F6F2EA] uppercase transition-colors hover:border-[#C9A96E] hover:bg-[#C9A96E]/10"
+              className="group mt-4 inline-flex items-center gap-2 border border-[#C9A96E]/45 px-4 py-2.5 text-[13px] tracking-[0.16em] text-[#F6F2EA] uppercase transition-colors hover:border-[#C9A96E] hover:bg-[#C9A96E]/10"
             >
               <span>Open Inquiry</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[#C9A96E] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -68,7 +68,7 @@ export function Footer({
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-[11px] text-[#D8D2C7]/70 sm:flex-row sm:items-center">
+        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-[13px] text-[#D8D2C7]/70 sm:flex-row sm:items-center">
           <span className="font-mono-tech">POEDAGAR Horology Collection</span>
           <div className="flex items-center gap-4">
             <span className="font-mono-tech">INR (₹) Storefront · Official Collection</span>

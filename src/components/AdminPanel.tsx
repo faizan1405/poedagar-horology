@@ -281,7 +281,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
       <div className="flex min-h-screen items-center justify-center bg-[#F6F2EA] px-5 pt-20 text-[#17171A]">
         <div className="w-full max-w-md border border-[#17171A]/15 bg-white p-8 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="font-mono-tech text-[10px] tracking-[0.2em] text-[#8B6524] uppercase">
+            <span className="font-mono-tech text-xs tracking-[0.2em] text-[#8B6524] uppercase">
               POEDAGAR · Admin Portal
             </span>
             <Lock className="h-4 w-4 text-[#8B6524]" />
@@ -292,7 +292,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
           </p>
 
           {!health.adminPasswordConfigured && (
-            <div className="mt-4 border border-[#8B6524]/40 bg-[#EAE3D5] p-3 text-[11px] text-[#17171A]">
+            <div className="mt-4 border border-[#8B6524]/40 bg-[#EAE3D5] p-3 text-[13px] text-[#17171A]">
               <span className="font-mono-tech font-semibold text-[#8B6524]">ADMIN LOCKED (PREVIEW MODE):</span>{' '}
               Configure <code>ADMIN_PASSWORD</code> and <code>SESSION_SECRET</code> in Vercel Environment Variables to enable admin sign-in.
             </div>
@@ -306,7 +306,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label className="block text-[11px] tracking-[0.14em] text-[#5A554C] uppercase">
+              <label className="block text-[13px] tracking-[0.14em] text-[#5A554C] uppercase">
                 Admin Password
               </label>
               <input
@@ -351,7 +351,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
         {/* Top Admin Bar */}
         <div className="flex flex-col justify-between gap-4 border-b border-[#17171A]/12 pb-6 sm:flex-row sm:items-center">
           <div>
-            <div className="font-mono-tech flex items-center gap-2 text-[10px] tracking-[0.2em] text-[#8B6524] uppercase">
+            <div className="font-mono-tech flex items-center gap-2 text-xs tracking-[0.2em] text-[#8B6524] uppercase">
               <Database className="h-3.5 w-3.5" />
               <span>
                 Backend Mode: {health.dbConfigured ? 'PostgreSQL Connected' : 'Preview Memory (Add DATABASE_URL in Vercel)'}
@@ -433,25 +433,25 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
         {tab === 'overview' && (
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <div className="border border-[#17171A]/12 bg-white p-6">
-              <div className="font-mono-tech text-[10px] tracking-[0.18em] text-[#8B6524] uppercase">
+              <div className="font-mono-tech text-xs tracking-[0.18em] text-[#8B6524] uppercase">
                 Total Orders
               </div>
               <div className="font-display mt-2 text-4xl">{orders.length}</div>
             </div>
             <div className="border border-[#17171A]/12 bg-white p-6">
-              <div className="font-mono-tech text-[10px] tracking-[0.18em] text-[#8B6524] uppercase">
+              <div className="font-mono-tech text-xs tracking-[0.18em] text-[#8B6524] uppercase">
                 Order Volume (INR)
               </div>
               <div className="font-display mt-2 text-4xl">{formatInr(totalRevenuePaise)}</div>
             </div>
             <div className="border border-[#17171A]/12 bg-white p-6">
-              <div className="font-mono-tech text-[10px] tracking-[0.18em] text-[#8B6524] uppercase">
+              <div className="font-mono-tech text-xs tracking-[0.18em] text-[#8B6524] uppercase">
                 Active Stock Units
               </div>
               <div className="font-display mt-2 text-4xl">{totalStock}</div>
             </div>
             <div className="border border-[#17171A]/12 bg-white p-6">
-              <div className="font-mono-tech text-[10px] tracking-[0.18em] text-[#8B6524] uppercase">
+              <div className="font-mono-tech text-xs tracking-[0.18em] text-[#8B6524] uppercase">
                 Concierge Enquiries
               </div>
               <div className="font-display mt-2 text-4xl">{enquiries.length}</div>
@@ -487,7 +487,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
                     />
                     <div>
                       <div className="font-display text-xl">{prod.name}</div>
-                      <div className="font-mono-tech text-[11px] text-[#5A554C]">
+                      <div className="font-mono-tech text-[13px] text-[#5A554C]">
                         {prod.slug} {prod.isArchived ? '· ARCHIVED' : ''}
                       </div>
                     </div>
@@ -495,7 +495,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
 
                   <div className="grid grid-cols-3 gap-3 lg:col-span-5">
                     <div>
-                      <label className="block text-[10px] text-[#5A554C] uppercase">
+                      <label className="block text-xs text-[#5A554C] uppercase">
                         Price (₹)
                       </label>
                       <input
@@ -511,7 +511,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-[#5A554C] uppercase">
+                      <label className="block text-xs text-[#5A554C] uppercase">
                         Discount (₹)
                       </label>
                       <input
@@ -527,7 +527,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-[#5A554C] uppercase">
+                      <label className="block text-xs text-[#5A554C] uppercase">
                         Stock Qty
                       </label>
                       <input
@@ -550,7 +550,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
                       onClick={() =>
                         handleProductUpdate({ ...prod, isArchived: !prod.isArchived })
                       }
-                      className="inline-flex items-center gap-1.5 border border-[#17171A]/20 px-3 py-2 text-[11px] uppercase hover:border-[#8B6524]"
+                      className="inline-flex items-center gap-1.5 border border-[#17171A]/20 px-3 py-2 text-[13px] uppercase hover:border-[#8B6524]"
                     >
                       <Archive className="h-3.5 w-3.5" />
                       <span>{prod.isArchived ? 'Restore' : 'Archive'}</span>
@@ -558,7 +558,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
                     <button
                       type="button"
                       onClick={() => handleProductUpdate(prod)}
-                      className="bg-[#17171A] px-4 py-2 text-[11px] text-[#F6F2EA] uppercase hover:bg-[#8B6524]"
+                      className="bg-[#17171A] px-4 py-2 text-[13px] text-[#F6F2EA] uppercase hover:bg-[#8B6524]"
                     >
                       Save
                     </button>
@@ -632,7 +632,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
                   className="flex flex-wrap items-center justify-between gap-4 border border-[#17171A]/12 bg-white p-5"
                 >
                   <div>
-                    <div className="font-mono-tech text-[11px] text-[#8B6524]">
+                    <div className="font-mono-tech text-[13px] text-[#8B6524]">
                       {enq.productName}
                     </div>
                     <div className="mt-1 text-sm font-medium">
@@ -665,7 +665,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
           >
             <h2 className="font-display text-2xl">Store &amp; Payment Readiness Settings</h2>
             <div>
-              <label className="block text-[11px] text-[#5A554C] uppercase">Business Name</label>
+              <label className="block text-[13px] text-[#5A554C] uppercase">Business Name</label>
               <input
                 type="text"
                 value={settings.businessName}
@@ -674,7 +674,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#5A554C] uppercase">Support Email</label>
+              <label className="block text-[13px] text-[#5A554C] uppercase">Support Email</label>
               <input
                 type="email"
                 value={settings.supportEmail}

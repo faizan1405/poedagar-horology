@@ -127,7 +127,7 @@ export function WatchDetailPage({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectWatch(item.slug)}
-                  className={`font-mono-tech border px-3 py-1.5 text-[11px] tracking-[0.14em] uppercase transition-colors ${
+                  className={`font-mono-tech border px-3 py-1.5 text-[13px] tracking-[0.14em] uppercase transition-colors ${
                     active
                       ? 'border-[#8B6524] bg-[#8B6524] text-[#F6F2EA]'
                       : 'border-[#17171A]/15 bg-[#EAE3D5]/70 text-[#5A554C] hover:border-[#17171A]/40 hover:text-[#17171A]'
@@ -187,7 +187,7 @@ export function WatchDetailPage({
               <button
                 type="button"
                 onClick={() => setMacroZoom((z) => !z)}
-                className="font-mono-tech absolute right-4 bottom-4 inline-flex items-center gap-2 border border-[#17171A]/15 bg-[#F6F2EA]/90 px-3.5 py-2 text-[10px] tracking-[0.16em] text-[#17171A] uppercase backdrop-blur-md transition-colors hover:border-[#8B6524]"
+                className="font-mono-tech absolute right-4 bottom-4 inline-flex items-center gap-2 border border-[#17171A]/15 bg-[#F6F2EA]/90 px-3.5 py-2 text-xs tracking-[0.16em] text-[#17171A] uppercase backdrop-blur-md transition-colors hover:border-[#8B6524]"
               >
                 {macroZoom ? (
                   <>
@@ -223,7 +223,7 @@ export function WatchDetailPage({
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
-                  <div className="font-mono-tech mt-1.5 truncate text-[10px] tracking-[0.1em] text-[#5A554C] uppercase">
+                  <div className="font-mono-tech mt-1.5 truncate text-xs tracking-[0.1em] text-[#5A554C] uppercase">
                     {photo.label}
                   </div>
                 </button>
@@ -235,7 +235,7 @@ export function WatchDetailPage({
               {watch.macroHighlights.map((hl) => (
                 <TiltCard key={hl.title} maxTilt={3}>
                   <div className="h-full border border-[#17171A]/12 bg-white/80 p-4 transition-colors hover:border-[#8B6524]/55">
-                    <div className="font-mono-tech text-[10px] tracking-[0.16em] text-[#8B6524] uppercase">
+                    <div className="font-mono-tech text-xs tracking-[0.16em] text-[#8B6524] uppercase">
                       {hl.title}
                     </div>
                     <p className="mt-2 text-xs leading-relaxed text-[#5A554C]">{hl.detail}</p>
@@ -248,7 +248,7 @@ export function WatchDetailPage({
           {/* Right: Editorial Copy + Demo Pricing + Verified Specifications */}
           <div className="detail-reveal flex flex-col justify-between lg:col-span-6">
             <div>
-              <div className="font-mono-tech flex items-center gap-3 text-[11px] tracking-[0.2em] text-[#8B6524] uppercase">
+              <div className="font-mono-tech flex items-center gap-3 text-[13px] tracking-[0.2em] text-[#8B6524] uppercase">
                 <span>Edition {watch.index}</span>
                 <span className="h-px w-6 bg-[#8B6524]/50" />
                 <span>POEDAGAR</span>
@@ -265,7 +265,7 @@ export function WatchDetailPage({
                 <span className="font-mono-tech text-lg font-medium text-[#17171A]">
                   {formatInr(watch.pricePaise)}
                 </span>
-                <span className="font-mono-tech text-[11px] text-[#5A554C]">
+                <span className="font-mono-tech text-[13px] text-[#5A554C]">
                   · {watch.stockQty > 0 ? `${watch.stockQty} in stock` : 'Out of stock'}
                 </span>
               </div>
@@ -310,7 +310,7 @@ export function WatchDetailPage({
 
               {/* Verified Parameter Table */}
               <div className="mt-10 border-t border-[#17171A]/12 pt-6">
-                <h2 className="font-mono-tech text-[11px] tracking-[0.2em] text-[#8B6524] uppercase">
+                <h2 className="font-mono-tech text-[13px] tracking-[0.2em] text-[#8B6524] uppercase">
                   Verified Specifications
                 </h2>
 
@@ -322,7 +322,7 @@ export function WatchDetailPage({
                         <dd className="font-mono-tech text-right text-[#17171A]">{spec.value}</dd>
                       </div>
                       {spec.note && (
-                        <p className="mt-1 text-[11px] leading-relaxed text-[#8B6524]">
+                        <p className="mt-1 text-[13px] leading-relaxed text-[#8B6524]">
                           {spec.note}
                         </p>
                       )}
@@ -331,7 +331,7 @@ export function WatchDetailPage({
                 </dl>
 
                 {watch.specDisclaimer && (
-                  <div className="mt-4 flex items-start gap-2.5 border border-[#17171A]/12 bg-[#EAE3D5]/70 p-3.5 text-[11px] leading-relaxed text-[#5A554C]">
+                  <div className="mt-4 flex items-start gap-2.5 border border-[#17171A]/12 bg-[#EAE3D5]/70 p-3.5 text-[13px] leading-relaxed text-[#5A554C]">
                     <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8B6524]" />
                     <span>{watch.specDisclaimer}</span>
                   </div>

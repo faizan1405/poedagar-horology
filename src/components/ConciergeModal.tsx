@@ -99,7 +99,7 @@ export function ConciergeModal({ isOpen, initialWatch, onClose }: ConciergeModal
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
-              <span className="font-mono-tech text-[10px] tracking-[0.2em] text-[#C9A96E] uppercase">
+              <span className="font-mono-tech text-xs tracking-[0.2em] text-[#C9A96E] uppercase">
                 Private Concierge
               </span>
               <h3 className="font-display mt-1 text-3xl font-normal text-[#F6F2EA]">
@@ -114,7 +114,7 @@ export function ConciergeModal({ isOpen, initialWatch, onClose }: ConciergeModal
             )}
 
             <div>
-              <label className="block text-[11px] tracking-[0.14em] text-[#D8D2C7] uppercase">
+              <label className="block text-[13px] tracking-[0.14em] text-[#D8D2C7] uppercase">
                 Select Edition
               </label>
               <select
@@ -131,7 +131,7 @@ export function ConciergeModal({ isOpen, initialWatch, onClose }: ConciergeModal
             </div>
 
             <div>
-              <label className="block text-[11px] tracking-[0.14em] text-[#D8D2C7] uppercase">
+              <label className="block text-[13px] tracking-[0.14em] text-[#D8D2C7] uppercase">
                 Full Name *
               </label>
               <input
@@ -146,7 +146,7 @@ export function ConciergeModal({ isOpen, initialWatch, onClose }: ConciergeModal
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-[11px] tracking-[0.14em] text-[#D8D2C7] uppercase">
+                <label className="block text-[13px] tracking-[0.14em] text-[#D8D2C7] uppercase">
                   Email *
                 </label>
                 <input
@@ -159,7 +159,7 @@ export function ConciergeModal({ isOpen, initialWatch, onClose }: ConciergeModal
                 />
               </div>
               <div>
-                <label className="block text-[11px] tracking-[0.14em] text-[#D8D2C7] uppercase">
+                <label className="block text-[13px] tracking-[0.14em] text-[#D8D2C7] uppercase">
                   Mobile (+91)
                 </label>
                 <input
@@ -173,7 +173,7 @@ export function ConciergeModal({ isOpen, initialWatch, onClose }: ConciergeModal
             </div>
 
             <div>
-              <label className="block text-[11px] tracking-[0.14em] text-[#D8D2C7] uppercase">
+              <label className="block text-[13px] tracking-[0.14em] text-[#D8D2C7] uppercase">
                 Note
               </label>
               <textarea

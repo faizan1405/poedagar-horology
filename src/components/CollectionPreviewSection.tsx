@@ -125,7 +125,7 @@ export function CollectionPreviewSection({
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="collection-reveal font-mono-tech text-[11px] tracking-[0.22em] text-[#8B6524] uppercase">
+            <p className="collection-reveal font-mono-tech text-[13px] tracking-[0.22em] text-[#8B6524] uppercase">
               The Trio · Curated Collection
             </p>
             <h2
@@ -160,7 +160,7 @@ export function CollectionPreviewSection({
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-mono-tech text-[11px] tracking-[0.2em] text-[#8B6524]">
+                        <span className="font-mono-tech text-[13px] tracking-[0.2em] text-[#8B6524]">
                           EDITION {watch.index}
                         </span>
                         <span className="font-mono-tech text-xs text-[#17171A]/75">
@@ -235,7 +235,7 @@ export function CollectionPreviewSection({
                   className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] group-hover:opacity-100"
                 />
                 {/* Alabaster Quick-View Slide-Up Bar */}
-                <span className="font-mono-tech absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between border-t border-[#17171A]/10 bg-[#F6F2EA]/95 px-4 py-3 text-[10px] tracking-[0.16em] text-[#17171A] uppercase opacity-0 backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100">
+                <span className="font-mono-tech absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between border-t border-[#17171A]/10 bg-[#F6F2EA]/95 px-4 py-3 text-xs tracking-[0.16em] text-[#17171A] uppercase opacity-0 backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100">
                   <span>Open Dedicated Gallery</span>
                   <ArrowRight className="h-3.5 w-3.5 text-[#8B6524]" />
                 </span>
@@ -268,7 +268,7 @@ export function CollectionPreviewSection({
             <div className="flex flex-col justify-between p-6 sm:p-8">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono-tech text-[10px] tracking-[0.2em] text-[#8B6524] uppercase">
+                  <span className="font-mono-tech text-xs tracking-[0.2em] text-[#8B6524] uppercase">
                     Verified Specifications
                   </span>
                   <span className="font-mono-tech text-xs font-medium text-[#17171A]">
@@ -293,7 +293,7 @@ export function CollectionPreviewSection({
                 </dl>
               </div>
 
-              <div className="mt-6 flex items-center justify-between gap-2 border-t border-[#17171A]/10 pt-4 text-[11px] text-[#5A554C]">
+              <div className="mt-6 flex items-center justify-between gap-2 border-t border-[#17171A]/10 pt-4 text-[13px] text-[#5A554C]">
                 <button
                   type="button"
                   onClick={() => setDetailOpen(true)}
@@ -306,7 +306,7 @@ export function CollectionPreviewSection({
                 <button
                   type="button"
                   onClick={() => onSelectForConcierge(selectedWatch.name)}
-                  className="nav-link-underline font-mono-tech text-[10px] tracking-[0.14em] text-[#8B6524] uppercase"
+                  className="nav-link-underline font-mono-tech text-xs tracking-[0.14em] text-[#8B6524] uppercase"
                 >
                   Concierge
                 </button>
@@ -348,7 +348,7 @@ export function CollectionPreviewSection({
                 <X className="h-5 w-5" />
               </button>
 
-              <span className="font-mono-tech text-[10px] tracking-[0.2em] text-[#8B6524] uppercase">
+              <span className="font-mono-tech text-xs tracking-[0.2em] text-[#8B6524] uppercase">
                 POEDAGAR · Verified Parameter Sheet
               </span>
               <h3 className="font-display mt-2 text-3xl font-normal text-[#17171A]">
@@ -363,7 +363,7 @@ export function CollectionPreviewSection({
                       <dd className="font-mono-tech text-right text-[#17171A]">{spec.value}</dd>
                     </div>
                     {spec.note && (
-                      <p className="mt-1 text-[11px] text-[#8B6524]">{spec.note}</p>
+                      <p className="mt-1 text-[13px] text-[#8B6524]">{spec.note}</p>
                     )}
                   </div>
                 ))}

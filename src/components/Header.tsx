@@ -35,12 +35,12 @@ export function Header({
             POEDAGAR
           </span>
           <span className="hidden h-3.5 w-px bg-[#17171A]/20 sm:inline-block" />
-          <span className="font-mono-tech hidden text-[10px] tracking-[0.22em] text-[#8B6524] uppercase sm:inline-block">
+          <span className="font-mono-tech hidden text-xs tracking-[0.22em] text-[#8B6524] uppercase sm:inline-block">
             Horology
           </span>
         </button>
 
-        <nav className="hidden items-center gap-7 text-[11px] tracking-[0.16em] text-[#5A554C] uppercase md:flex">
+        <nav className="hidden items-center gap-7 text-[13px] tracking-[0.16em] text-[#5A554C] uppercase md:flex">
           <button
             type="button"
             onClick={() => onNavigateHome('#architecture')}
@@ -83,7 +83,7 @@ export function Header({
             type="button"
             onClick={openCart}
             aria-label={`Open shopping bag (${totalCount} items)`}
-            className="relative inline-flex items-center gap-2 border border-[#17171A]/15 bg-white/80 px-3 py-2 text-[11px] font-medium tracking-[0.14em] text-[#17171A] uppercase transition-colors hover:border-[#8B6524]"
+            className="relative inline-flex items-center gap-2 border border-[#17171A]/15 bg-white/80 px-3 py-2 text-[13px] font-medium tracking-[0.14em] text-[#17171A] uppercase transition-colors hover:border-[#8B6524]"
           >
             <ShoppingBag className="h-3.5 w-3.5 text-[#8B6524]" />
             <span className="hidden sm:inline">Bag</span>
@@ -92,7 +92,7 @@ export function Header({
               initial={{ scale: 1.35 }}
               animate={{ scale: 1 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="font-mono-tech inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#17171A] px-1 text-[10px] text-[#F6F2EA]"
+              className="font-mono-tech inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#17171A] px-1 text-xs text-[#F6F2EA]"
             >
               {totalCount}
             </motion.span>
@@ -102,7 +102,7 @@ export function Header({
             type="button"
             onClick={onOpenConcierge}
             style={{ ['--fill-bg' as string]: '#8B6524' }}
-            className="btn-fill-slide group hidden items-center gap-2 border border-[#8B6524]/45 bg-[#8B6524]/10 px-3.5 py-2 text-[11px] font-medium tracking-[0.16em] text-[#17171A] uppercase transition-colors hover:border-[#8B6524] hover:text-[#F6F2EA] sm:inline-flex"
+            className="btn-fill-slide group hidden items-center gap-2 border border-[#8B6524]/45 bg-[#8B6524]/10 px-3.5 py-2 text-[13px] font-medium tracking-[0.16em] text-[#17171A] uppercase transition-colors hover:border-[#8B6524] hover:text-[#F6F2EA] sm:inline-flex"
           >
             <span>Concierge</span>
             <ArrowUpRight className="h-3.5 w-3.5 text-[#8B6524] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F6F2EA]" />
@@ -172,7 +172,7 @@ export function Header({
                 Private Concierge
               </button>
               <div className="border-t border-[#17171A]/10 pt-3">
-                <div className="font-mono-tech mb-2 text-[10px] text-[#8B6524]">
+                <div className="font-mono-tech mb-2 text-xs text-[#8B6524]">
                   Dedicated Editions
                 </div>
                 <div className="flex flex-col gap-2.5">

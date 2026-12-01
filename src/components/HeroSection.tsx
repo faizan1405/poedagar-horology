@@ -130,7 +130,7 @@ export function HeroSection() {
         className="relative z-10 mx-auto w-full max-w-7xl px-5 py-20 will-change-transform sm:px-8 lg:px-12"
       >
         <div className="max-w-xl">
-          <p className="hero-stagger font-mono-tech mb-5 inline-flex items-center gap-2.5 text-[11px] tracking-[0.22em] text-[#C9A96E] uppercase">
+          <p className="hero-stagger font-mono-tech mb-5 inline-flex items-center gap-2.5 text-[13px] tracking-[0.22em] text-[#C9A96E] uppercase">
             <span className="h-px w-6 bg-[#C9A96E]" />
             <span>POEDAGAR · Flagship Edition</span>
           </p>
@@ -154,19 +154,19 @@ export function HeroSection() {
           {/* Verified Telemetry Strip */}
           <div className="hero-stagger mt-8 grid max-w-md grid-cols-3 gap-4 border-y border-white/15 py-4">
             <div>
-              <div className="font-mono-tech text-[10px] tracking-[0.18em] text-[#C9A96E] uppercase">
+              <div className="font-mono-tech text-xs tracking-[0.18em] text-[#C9A96E] uppercase">
                 Diameter
               </div>
               <div className="font-mono-tech mt-1 text-sm text-[#F6F2EA]">41mm</div>
             </div>
             <div>
-              <div className="font-mono-tech text-[10px] tracking-[0.18em] text-[#C9A96E] uppercase">
+              <div className="font-mono-tech text-xs tracking-[0.18em] text-[#C9A96E] uppercase">
                 Movement
               </div>
               <div className="font-mono-tech mt-1 text-sm text-[#F6F2EA]">Original Quartz</div>
             </div>
             <div>
-              <div className="font-mono-tech text-[10px] tracking-[0.18em] text-[#C9A96E] uppercase">
+              <div className="font-mono-tech text-xs tracking-[0.18em] text-[#C9A96E] uppercase">
                 Crystal
               </div>
               <div className="font-mono-tech mt-1 text-sm text-[#F6F2EA]">Hardlex</div>
@@ -200,7 +200,7 @@ export function HeroSection() {
       {/* Scroll Cue */}
       <a
         href="#architecture"
-        className="absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[10px] tracking-[0.24em] text-[#D8D2C7] uppercase transition-colors hover:text-[#C9A96E]"
+        className="absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.24em] text-[#D8D2C7] uppercase transition-colors hover:text-[#C9A96E]"
       >
         <span className="font-mono-tech">Scroll to Disassemble</span>
         <ChevronDown className="h-4 w-4 animate-bounce text-[#C9A96E]" />
