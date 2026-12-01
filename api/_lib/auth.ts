@@ -3,29 +3,36 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const COOKIE_NAME = 'poedagar_admin_session';
 
-function getSecret(): string {
-  return process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || 'poedagar-preview-session-secret';
+function getSecret(): string | null {
+  const s = process.env.SESSION_SECRET?.trim() || process.env.ADMIN_PASSWORD?.trim();
+  return s && s.length >= 12 ? s : null;
 }
 
-export function getExpectedAdminPassword(): { password: string; isConfigured: boolean } {
-  if (process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.trim().length > 0) {
-    return { password: process.env.ADMIN_PASSWORD.trim(), isConfigured: true };
-  }
-  return { password: 'poedagar-demo-admin', isConfigured: false };
+export function getExpectedAdminPassword(): string | null {
+  const pw = process.env.ADMIN_PASSWORD?.trim();
+  return pw && pw.length > 0 ? pw : null;
 }
 
-export function createSessionToken(username = 'admin'): string {
+export function isAdminAuthConfigured(): boolean {
+  return Boolean(getExpectedAdminPassword() && getSecret());
+}
+
+export function createSessionToken(username = 'admin'): string | null {
+  const secret = getSecret();
+  if (!secret) return null;
   const payload = Buffer.from(
     JSON.stringify({ u: username, exp: Date.now() + 1000 * 60 * 60 * 12 })
   ).toString('base64url');
-  const sig = crypto.createHmac('sha256', getSecret()).update(payload).digest('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
 
 export function verifySessionToken(token: string | undefined): boolean {
-  if (!token || !token.includes('.')) return false;
+  const secret = getSecret();
+  if (!secret || !token || !token.includes('.')) return false;
   const [payload, sig] = token.split('.');
-  const expected = crypto.createHmac('sha256', getSecret()).update(payload).digest('base64url');
+  const expected = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
+  if (sig.length !== expected.length) return false;
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return false;
   try {
     const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
@@ -48,6 +55,7 @@ export function getCookie(req: IncomingMessage, name = COOKIE_NAME): string | un
 }
 
 export function isAdminAuthenticated(req: IncomingMessage): boolean {
+  if (!isAdminAuthConfigured()) return false;
   return verifySessionToken(getCookie(req));
 }
 

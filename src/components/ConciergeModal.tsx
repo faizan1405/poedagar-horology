@@ -18,14 +18,16 @@ export function ConciergeModal({ isOpen, initialWatch, onClose }: ConciergeModal
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg(null);
     setSubmitting(true);
     try {
-      await fetch('/api/enquiries', {
+      const res = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -36,11 +38,21 @@ export function ConciergeModal({ isOpen, initialWatch, onClose }: ConciergeModal
           message,
         }),
       });
+      if (res.ok) {
+        setSubmitted(true);
+        return;
+      }
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      setErrorMsg(
+        err.error ||
+          'Enquiry submissions are disabled in Preview Mode until persistent PostgreSQL storage is configured.'
+      );
     } catch {
-      // graceful fallback in static preview
+      setErrorMsg(
+        'Preview Mode: Enquiry submissions are disabled until the production backend and PostgreSQL database are configured.'
+      );
     } finally {
       setSubmitting(false);
-      setSubmitted(true);
     }
   };
 
@@ -94,6 +106,12 @@ export function ConciergeModal({ isOpen, initialWatch, onClose }: ConciergeModal
                 Reserve Your Timepiece
               </h3>
             </div>
+
+            {errorMsg && (
+              <div className="border border-[#C9A96E]/40 bg-[#242429] px-3 py-2 text-xs text-[#F6F2EA]">
+                {errorMsg}
+              </div>
+            )}
 
             <div>
               <label className="block text-[11px] tracking-[0.14em] text-[#D8D2C7] uppercase">

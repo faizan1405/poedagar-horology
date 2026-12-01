@@ -3,6 +3,7 @@ import { isAdminAuthenticated, readJsonBody, sendJson } from './_lib/auth.js';
 import {
   createOrder,
   getStoreSettings,
+  isDatabaseConfigured,
   listOrders,
   listProducts,
   updateOrderStatus,
@@ -31,6 +32,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   if (req.method === 'POST') {
+    if (!isDatabaseConfigured()) {
+      return sendJson(res, 503, {
+        error: 'Order submissions are disabled in Preview Mode until persistent PostgreSQL storage (DATABASE_URL) is configured.',
+        previewMode: true,
+      });
+    }
     const body = await readJsonBody<CheckoutBody>(req);
     const mobileClean = (body.customerMobile || '').replace(/\D/g, '').slice(-10);
     const pinClean = (body.indianPin || '').replace(/\D/g, '');

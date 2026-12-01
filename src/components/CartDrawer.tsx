@@ -100,38 +100,22 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
         return;
       }
 
-      if (res.status === 400 || res.status === 409) {
-        const err = (await res.json()) as { error?: string };
-        setErrorMsg(err.error || 'Order validation failed.');
+      if (res.status === 400 || res.status === 409 || res.status === 503) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        setErrorMsg(
+          err.error ||
+            'Order submissions are disabled in Preview Mode until persistent PostgreSQL storage is configured.'
+        );
         return;
       }
 
-      // Static vite preview fallback (404 when serverless /api is not mounted)
-      const fallbackCode = `PG-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
-      setConfirmation({
-        orderCode: fallbackCode,
-        totalPaise,
-        customerName,
-        indianPin: pinClean,
-        indianState,
-        isDemoOrder: true,
-        persistedMode: 'local_fallback',
-      });
-      clearCart();
-      setCheckoutStep('confirmed');
+      setErrorMsg(
+        'Preview Mode: Order submissions are disabled until the production /api/orders backend and PostgreSQL database are configured.'
+      );
     } catch {
-      const fallbackCode = `PG-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
-      setConfirmation({
-        orderCode: fallbackCode,
-        totalPaise,
-        customerName,
-        indianPin: pinClean,
-        indianState,
-        isDemoOrder: true,
-        persistedMode: 'local_fallback',
-      });
-      clearCart();
-      setCheckoutStep('confirmed');
+      setErrorMsg(
+        'Preview Mode: Unable to reach the order server. Real order submissions are disabled until persistent storage is configured.'
+      );
     } finally {
       setSubmitting(false);
     }

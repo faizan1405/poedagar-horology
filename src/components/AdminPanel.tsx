@@ -154,23 +154,13 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
         await loadAdminData();
         return;
       }
-      if (res.status === 404) {
-        // Static vite preview fallback
-        if (password === 'poedagar-demo-admin') {
-          setAuthenticated(true);
-          setPassword('');
-          return;
-        }
-      }
       const err = await res.json().catch(() => ({}));
-      setAuthError(err.error || 'Invalid admin password.');
+      setAuthError(
+        err.error ||
+          'Admin authentication is disabled until ADMIN_PASSWORD and SESSION_SECRET are configured.'
+      );
     } catch {
-      if (password === 'poedagar-demo-admin') {
-        setAuthenticated(true);
-        setPassword('');
-      } else {
-        setAuthError('Unable to reach authentication server.');
-      }
+      setAuthError('Unable to reach authentication server.');
     }
   };
 
@@ -302,10 +292,9 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
           </p>
 
           {!health.adminPasswordConfigured && (
-            <div className="mt-4 border border-[#8B6524]/35 bg-[#EAE3D5] p-3 text-[11px] text-[#17171A]">
-              <span className="font-mono-tech font-semibold text-[#8B6524]">PREVIEW AUTH:</span>{' '}
-              <code>ADMIN_PASSWORD</code> is not set in Vercel Env Vars. Use demo password{' '}
-              <code>poedagar-demo-admin</code> for preview testing.
+            <div className="mt-4 border border-[#8B6524]/40 bg-[#EAE3D5] p-3 text-[11px] text-[#17171A]">
+              <span className="font-mono-tech font-semibold text-[#8B6524]">ADMIN LOCKED (PREVIEW MODE):</span>{' '}
+              Configure <code>ADMIN_PASSWORD</code> and <code>SESSION_SECRET</code> in Vercel Environment Variables to enable admin sign-in.
             </div>
           )}
 

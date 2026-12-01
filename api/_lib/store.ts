@@ -507,12 +507,20 @@ export async function createOrder(
       );
       const orderId = ordRes.rows[0].id;
       for (const it of record.items) {
+        const stockRes = await client.query(
+          `SELECT stock_qty, name FROM products WHERE id = $1 FOR UPDATE`,
+          [it.productId]
+        );
+        const available = Number(stockRes.rows[0]?.stock_qty ?? 0);
+        if (stockRes.rows.length === 0 || available < it.quantity) {
+          throw new Error(`Insufficient stock for ${it.productName} (${available} available).`);
+        }
         await client.query(
           `INSERT INTO order_items (order_id, product_id, product_name, unit_price_paise, quantity) VALUES ($1,$2,$3,$4,$5)`,
           [orderId, it.productId, it.productName, it.unitPricePaise, it.quantity]
         );
         await client.query(
-          `UPDATE products SET stock_qty = GREATEST(0, stock_qty - $1) WHERE id = $2`,
+          `UPDATE products SET stock_qty = stock_qty - $1, updated_at = NOW() WHERE id = $2`,
           [it.quantity, it.productId]
         );
       }

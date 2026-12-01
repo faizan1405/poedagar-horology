@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { isAdminAuthenticated, readJsonBody, sendJson } from './_lib/auth.js';
 import {
   createEnquiry,
+  isDatabaseConfigured,
   listEnquiries,
   updateEnquiryStatus,
   type EnquiryRecord,
@@ -17,6 +18,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   if (req.method === 'POST') {
+    if (!isDatabaseConfigured()) {
+      return sendJson(res, 503, {
+        error: 'Enquiry submissions are disabled in Preview Mode until persistent PostgreSQL storage (DATABASE_URL) is configured.',
+        previewMode: true,
+      });
+    }
     const body = await readJsonBody<{
       productName: string;
       customerName: string;
