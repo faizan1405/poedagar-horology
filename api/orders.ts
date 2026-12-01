@@ -60,10 +60,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
     const catalog = await listProducts(false);
     const settings = await getStoreSettings();
-    if (settings.demoPricingActive && !settings.gatewayEnabled && !settings.codEnabled) {
+    if (!settings.gatewayEnabled && !settings.codEnabled) {
       return sendJson(res, 503, {
         error:
-          'Live customer orders and payments are disabled until real pricing, payment methods, and shipping policies are approved.',
+          'Live customer orders and payments are disabled until payment methods and shipping policies are approved.',
         ordersDisabled: true,
       });
     }

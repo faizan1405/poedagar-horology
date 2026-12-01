@@ -160,10 +160,7 @@ export function CollectionPreviewSection({
                           EDITION {watch.index}
                         </span>
                         <span className="font-mono-tech text-xs text-[#17171A]/75">
-                          {formatInr(watch.pricePaise)}{' '}
-                          {watch.isDemoPrice && (
-                            <span className="text-[10px] text-[#5A554C]">DEMO</span>
-                          )}
+                          {formatInr(watch.pricePaise)}
                         </span>
                       </div>
                       <div className="font-display mt-2 text-2xl font-normal text-[#17171A]">
@@ -272,7 +269,7 @@ export function CollectionPreviewSection({
                   </span>
                   <span className="font-mono-tech text-xs font-medium text-[#17171A]">
                     {formatInr(selectedWatch.pricePaise)}{' '}
-                    {selectedWatch.isDemoPrice ? 'DEMO' : ''}
+                    {''}
                   </span>
                 </div>
                 <h3 className="font-display mt-2 text-3xl font-normal text-[#17171A]">

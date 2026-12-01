@@ -71,7 +71,7 @@ export function Footer({
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-[11px] text-[#D8D2C7]/70 sm:flex-row sm:items-center">
           <span className="font-mono-tech">POEDAGAR Horology Collection</span>
           <div className="flex items-center gap-4">
-            <span className="font-mono-tech">INR (₹) Storefront · Placeholder Pricing Active</span>
+            <span className="font-mono-tech">INR (₹) Storefront · Official Collection</span>
             <button
               type="button"
               onClick={onNavigateAdmin}

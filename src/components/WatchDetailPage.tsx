@@ -264,11 +264,6 @@ export function WatchDetailPage({
                 <span className="font-mono-tech text-lg font-medium text-[#17171A]">
                   {formatInr(watch.pricePaise)}
                 </span>
-                {watch.isDemoPrice && (
-                  <span className="font-mono-tech border border-[#8B6524]/40 bg-[#EAE3D5] px-2.5 py-0.5 text-[10px] tracking-[0.14em] text-[#8B6524] uppercase">
-                    Demo Pricing
-                  </span>
-                )}
                 <span className="font-mono-tech text-[11px] text-[#5A554C]">
                   · {watch.stockQty > 0 ? `${watch.stockQty} in stock` : 'Out of stock'}
                 </span>

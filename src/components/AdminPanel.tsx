@@ -84,7 +84,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
   const [settings, setSettings] = useState<StoreSettings>({
     businessName: 'POEDAGAR Horology',
     supportEmail: 'concierge@poedagar-horology.example',
-    demoPricingActive: true,
+    demoPricingActive: false,
     gatewayProvider: 'not_configured',
     gatewayEnabled: false,
     codEnabled: false,
@@ -205,7 +205,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
       subtitle: 'Custom Configured Edition',
       pricePaise: 1499900,
       discountPaise: 0,
-      isDemoPrice: true,
+      isDemoPrice: false,
       stockQty: 5,
       isArchived: false,
     };

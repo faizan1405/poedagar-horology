@@ -163,10 +163,10 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
               </button>
             </div>
 
-            {/* INR Demo Notice */}
+            {/* INR Checkout Notice */}
             <div className="border-b border-[#17171A]/10 bg-[#EAE3D5] px-6 py-2.5 text-[11px] text-[#17171A]/80">
-              <span className="font-mono-tech font-medium text-[#8B6524] uppercase">INR Demo Pricing:</span>{' '}
-              Prices in ₹ are placeholder values until finalized in Admin; payment gateway &amp; COD await owner activation.
+              <span className="font-mono-tech font-medium text-[#8B6524] uppercase">INR (₹) Storefront:</span>{' '}
+              Payment gateway &amp; COD await owner activation.
             </div>
 
             {/* Drawer Body */}
@@ -420,9 +420,6 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
 
                             <div className="font-mono-tech text-xs font-medium text-[#17171A]">
                               {formatInr((item.pricePaise - item.discountPaise) * item.quantity)}
-                              {item.isDemoPrice && (
-                                <span className="ml-1 text-[10px] text-[#8B6524]">DEMO</span>
-                              )}
                             </div>
                           </div>
                         </div>

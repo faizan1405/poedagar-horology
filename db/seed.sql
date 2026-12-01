@@ -18,7 +18,7 @@ INSERT INTO products (
   'Matte Black with Gold Roman Numerals & Crystal Markers',
   'Polished Gold-Tone Bezel',
   'Two-Tone Silver & Gold Multi-Link Stainless Steel',
-  '#B8924A', 1499900, 0, TRUE, 12, FALSE, '/assets/watch-gold-front.jpg'
+  '#B8924A', 100000, 0, FALSE, 12, FALSE, '/assets/watch-gold-front.jpg'
 ),
 (
   'midnight-blue-sunburst', 'midnight-blue-sunburst', '02', 'Midnight Blue Sunburst',
@@ -28,7 +28,7 @@ INSERT INTO products (
   'Deep Midnight Blue Sunburst',
   'Polished Silver-Tone Bezel',
   'Silver-Tone Multi-Link Stainless Steel',
-  '#3A5E9C', 1299900, 0, TRUE, 14, FALSE, '/assets/watch-blue-travertine.jpg'
+  '#3A5E9C', 100000, 0, FALSE, 14, FALSE, '/assets/watch-blue-travertine.jpg'
 ),
 (
   'burgundy-plum-sunburst', 'burgundy-plum-sunburst', '03', 'Burgundy Sunburst',
@@ -38,6 +38,6 @@ INSERT INTO products (
   'Deep Burgundy-Plum Sunburst',
   'Polished Silver-Tone Bezel',
   'Silver-Tone Multi-Link Stainless Steel',
-  '#8E3E5D', 1299900, 0, TRUE, 9, FALSE, '/assets/watch-burgundy-front.jpg'
+  '#8E3E5D', 100000, 0, FALSE, 9, FALSE, '/assets/watch-burgundy-front.jpg'
 )
 ON CONFLICT (id) DO NOTHING;
