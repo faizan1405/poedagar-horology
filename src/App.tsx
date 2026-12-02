@@ -165,12 +165,14 @@ function AppShell() {
 
   return (
     <div className="min-h-screen bg-[#F6F2EA] text-[#17171A]">
-      <Header
-        activeSlug={route.slug}
-        onNavigateHome={handleNavigateHome}
-        onNavigateWatch={handleNavigateWatch}
-        onOpenConcierge={() => handleOpenConcierge(activeWatch?.name)}
-      />
+      {route.mode !== 'admin' && (
+        <Header
+          activeSlug={route.slug}
+          onNavigateHome={handleNavigateHome}
+          onNavigateWatch={handleNavigateWatch}
+          onOpenConcierge={() => handleOpenConcierge(activeWatch?.name)}
+        />
+      )}
 
       <AnimatePresence mode="wait">
         {route.mode === 'admin' ? (
@@ -223,12 +225,14 @@ function AppShell() {
         )}
       </AnimatePresence>
 
-      <Footer
-        onNavigateWatch={handleNavigateWatch}
-        onNavigateHome={() => handleNavigateHome()}
-        onNavigateAdmin={handleNavigateAdmin}
-        onOpenConcierge={() => handleOpenConcierge(activeWatch?.name)}
-      />
+      {route.mode !== 'admin' && (
+        <Footer
+          onNavigateWatch={handleNavigateWatch}
+          onNavigateHome={() => handleNavigateHome()}
+          onNavigateAdmin={handleNavigateAdmin}
+          onOpenConcierge={() => handleOpenConcierge(activeWatch?.name)}
+        />
+      )}
 
       <CartDrawer onOrderCompleted={refreshProducts} />
 

@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { WATCH_COLLECTION, type WatchEdition } from '../data/watches';
 import { formatInr } from '../lib/currency';
+import { AdminProductModal } from './AdminProductModal';
+import { AdminCustomersTab, type AdminCustomer } from './AdminCustomersTab';
 
 interface OrderItem {
   productId: string;
@@ -64,7 +66,7 @@ interface AdminPanelProps {
   onProductsChanged: (products: WatchEdition[]) => void;
 }
 
-type AdminTab = 'overview' | 'products' | 'orders' | 'enquiries' | 'settings';
+type AdminTab = 'overview' | 'products' | 'orders' | 'customers' | 'enquiries' | 'settings';
 
 export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelProps) {
   const [authenticated, setAuthenticated] = useState(false);
@@ -80,7 +82,9 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
   const [tab, setTab] = useState<AdminTab>('overview');
   const [products, setProducts] = useState<WatchEdition[]>(WATCH_COLLECTION);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [customers, setCustomers] = useState<AdminCustomer[]>([]);
   const [enquiries, setEnquiries] = useState<AdminEnquiry[]>([]);
+  const [modalProduct, setModalProduct] = useState<WatchEdition | null | undefined>(undefined);
   const [settings, setSettings] = useState<StoreSettings>({
     businessName: 'POEDAGAR Horology',
     supportEmail: 'concierge@poedagar-horology.example',
@@ -98,10 +102,11 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
 
   const loadAdminData = useCallback(async () => {
     try {
-      const [hRes, pRes, oRes, eRes, sRes] = await Promise.all([
+      const [hRes, pRes, oRes, cRes, eRes, sRes] = await Promise.all([
         fetch('/api/health'),
         fetch('/api/products?includeArchived=1'),
         fetch('/api/orders'),
+        fetch('/api/customers'),
         fetch('/api/enquiries'),
         fetch('/api/settings'),
       ]);
@@ -112,6 +117,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
         onProductsChanged(d.products.filter((p: WatchEdition) => !p.isArchived));
       }
       if (oRes.ok) setOrders((await oRes.json()).orders);
+      if (cRes.ok) setCustomers((await cRes.json()).customers);
       if (eRes.ok) setEnquiries((await eRes.json()).enquiries);
       if (sRes.ok) setSettings((await sRes.json()).settings);
     } catch {
@@ -192,36 +198,6 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
     setProducts(next);
     onProductsChanged(next.filter((p) => !p.isArchived));
     showToast(`Updated ${prod.name} (local preview)`);
-  };
-
-  const handleAddProduct = async () => {
-    const num = products.length + 1;
-    const newProd: WatchEdition = {
-      ...WATCH_COLLECTION[0],
-      id: `poedagar-edition-${num}`,
-      slug: `poedagar-edition-${num}`,
-      index: String(num).padStart(2, '0'),
-      name: `New POEDAGAR Edition 0${num}`,
-      subtitle: 'Custom Configured Edition',
-      pricePaise: 1499900,
-      discountPaise: 0,
-      isDemoPrice: false,
-      stockQty: 5,
-      isArchived: false,
-    };
-    try {
-      await fetch('/api/products', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newProd),
-      });
-      await loadAdminData();
-    } catch {
-      const next = [...products, newProd];
-      setProducts(next);
-      onProductsChanged(next.filter((p) => !p.isArchived));
-    }
-    showToast('Added new edition');
   };
 
   const handleOrderStatus = async (orderCode: string, status: AdminOrder['status']) => {
@@ -346,7 +322,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
   const totalStock = products.reduce((sum, p) => sum + (p.isArchived ? 0 : p.stockQty), 0);
 
   return (
-    <div className="min-h-screen bg-[#F6F2EA] pt-24 pb-20 text-[#17171A]">
+    <div className="min-h-screen bg-[#F6F2EA] pt-8 pb-20 text-[#17171A]">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         {/* Top Admin Bar */}
         <div className="flex flex-col justify-between gap-4 border-b border-[#17171A]/12 pb-6 sm:flex-row sm:items-center">
@@ -405,6 +381,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
               { id: 'overview', label: 'Overview', icon: Database },
               { id: 'products', label: 'Products & INR Pricing', icon: Package },
               { id: 'orders', label: `Orders (${orders.length})`, icon: ShoppingCart },
+              { id: 'customers', label: `Customers (${customers.length})`, icon: Users },
               { id: 'enquiries', label: `Enquiries (${enquiries.length})`, icon: Users },
               { id: 'settings', label: 'Store Settings', icon: Settings },
             ] as const
@@ -465,7 +442,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
               <h2 className="font-display text-2xl">Catalog, INR Pricing &amp; Inventory</h2>
               <button
                 type="button"
-                onClick={handleAddProduct}
+                onClick={() => setModalProduct(null)}
                 className="inline-flex items-center gap-2 bg-[#17171A] px-4 py-2 text-xs text-[#F6F2EA] uppercase"
               >
                 <Plus className="h-3.5 w-3.5 text-[#C9A96E]" />
@@ -490,6 +467,13 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
                       <div className="font-mono-tech text-[13px] text-[#5A554C]">
                         {prod.slug} {prod.isArchived ? '· ARCHIVED' : ''}
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setModalProduct(prod)}
+                        className="font-mono-tech mt-1.5 border border-[#8B6524]/40 px-2.5 py-1 text-xs text-[#8B6524] uppercase hover:bg-[#8B6524] hover:text-white"
+                      >
+                        Edit Details &amp; Gallery ({prod.gallery.length})
+                      </button>
                     </div>
                   </div>
 
@@ -618,6 +602,12 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
           </div>
         )}
 
+        {tab === 'customers' && (
+          <div className="mt-8">
+            <AdminCustomersTab customers={customers} />
+          </div>
+        )}
+
         {tab === 'enquiries' && (
           <div className="mt-8 space-y-4">
             <h2 className="font-display text-2xl">Customer Concierge Enquiries</h2>
@@ -711,6 +701,26 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
           </form>
         )}
       </div>
+
+      {modalProduct !== undefined && (
+        <AdminProductModal
+          product={modalProduct}
+          onClose={() => setModalProduct(undefined)}
+          onSave={async (payload, isNew) => {
+            const res = await fetch('/api/products', {
+              method: isNew ? 'POST' : 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            if (!res.ok) {
+              const err = (await res.json().catch(() => ({}))) as { error?: string };
+              throw new Error(err.error || 'Failed to save product');
+            }
+            await loadAdminData();
+            showToast(isNew ? 'Product created & synced' : 'Product & gallery updated');
+          }}
+        />
+      )}
     </div>
   );
 }
