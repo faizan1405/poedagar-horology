@@ -72,6 +72,12 @@ export function Footer({
           <span className="font-mono-tech">POEDAGAR Horology Collection</span>
           <div className="flex items-center gap-4">
             <span className="font-mono-tech">INR (₹) Storefront · Official Collection</span>
+            <a
+              href="#/track-order"
+              className="font-mono-tech text-[#D8D2C7] hover:text-[#C9A96E] hover:underline"
+            >
+              Track Order
+            </a>
             <button
               type="button"
               onClick={onNavigateAdmin}

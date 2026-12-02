@@ -10,6 +10,7 @@ import { CollectionPreviewSection } from './components/CollectionPreviewSection'
 import { CraftsmanshipSection } from './components/CraftsmanshipSection';
 import { WatchDetailPage } from './components/WatchDetailPage';
 import { AdminPanel } from './components/AdminPanel';
+import { OrderTrackingPage } from './components/OrderTrackingPage';
 import { Footer } from './components/Footer';
 import { ConciergeModal } from './components/ConciergeModal';
 import { CartDrawer } from './components/CartDrawer';
@@ -18,9 +19,10 @@ import { WATCH_COLLECTION, type WatchEdition } from './data/watches';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function getRouteFromHash(): { mode: 'home' | 'watch' | 'admin'; slug: string | null } {
+function getRouteFromHash(): { mode: 'home' | 'watch' | 'admin' | 'track'; slug: string | null } {
   const h = window.location.hash;
   if (h === '#/admin') return { mode: 'admin', slug: null };
+  if (h === '#/track-order') return { mode: 'track', slug: null };
   const match = h.match(/^#\/watch\/([a-z0-9-]+)$/);
   if (match) return { mode: 'watch', slug: match[1] };
   return { mode: 'home', slug: null };
@@ -187,6 +189,16 @@ function AppShell() {
               onBackStorefront={() => handleNavigateHome()}
               onProductsChanged={(updated) => setProducts(updated)}
             />
+          </motion.main>
+        ) : route.mode === 'track' ? (
+          <motion.main
+            key="track"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <OrderTrackingPage onBackHome={() => handleNavigateHome()} />
           </motion.main>
         ) : activeWatch ? (
           <motion.main

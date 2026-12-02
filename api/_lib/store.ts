@@ -71,6 +71,10 @@ export interface StoreSettings {
   gatewayProvider: string;
   gatewayEnabled: boolean;
   codEnabled: boolean;
+  shippingChargePaise: number;
+  freeShippingThresholdPaise: number;
+  estimatedDeliveryDays: string;
+  whatsappNumber: string;
 }
 
 const SEED_PRODUCTS: ProductRecord[] = [
@@ -310,6 +314,10 @@ function getMemoryStore(): MemoryStore {
         gatewayProvider: 'not_configured',
         gatewayEnabled: false,
         codEnabled: false,
+        shippingChargePaise: 0,
+        freeShippingThresholdPaise: 0,
+        estimatedDeliveryDays: '3-5 business days',
+        whatsappNumber: '',
       },
       nextOrderId: 1,
       nextEnquiryId: 1,
@@ -620,6 +628,10 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     gatewayProvider: r.gateway_provider,
     gatewayEnabled: Boolean(r.gateway_enabled),
     codEnabled: Boolean(r.cod_enabled),
+    shippingChargePaise: Number(r.shipping_charge_paise ?? 0),
+    freeShippingThresholdPaise: Number(r.free_shipping_threshold_paise ?? 0),
+    estimatedDeliveryDays: String(r.estimated_delivery_days ?? '3-5 business days'),
+    whatsappNumber: String(r.whatsapp_number ?? ''),
   };
 }
 
@@ -630,13 +642,28 @@ export async function updateStoreSettings(patch: Partial<StoreSettings>): Promis
   if (pool) {
     const s = store.settings;
     await pool.query(
-      `INSERT INTO store_settings (id, business_name, support_email, demo_pricing_active, gateway_provider, gateway_enabled, cod_enabled, updated_at)
-       VALUES (1, $1, $2, $3, $4, $5, $6, NOW())
+      `INSERT INTO store_settings (id, business_name, support_email, demo_pricing_active, gateway_provider, gateway_enabled, cod_enabled, shipping_charge_paise, free_shipping_threshold_paise, estimated_delivery_days, whatsapp_number, updated_at)
+       VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())
        ON CONFLICT (id) DO UPDATE SET
          business_name=EXCLUDED.business_name, support_email=EXCLUDED.support_email,
          demo_pricing_active=EXCLUDED.demo_pricing_active, gateway_provider=EXCLUDED.gateway_provider,
-         gateway_enabled=EXCLUDED.gateway_enabled, cod_enabled=EXCLUDED.cod_enabled, updated_at=NOW()`,
-      [s.businessName, s.supportEmail, s.demoPricingActive, s.gatewayProvider, s.gatewayEnabled, s.codEnabled]
+         gateway_enabled=EXCLUDED.gateway_enabled, cod_enabled=EXCLUDED.cod_enabled,
+         shipping_charge_paise=EXCLUDED.shipping_charge_paise,
+         free_shipping_threshold_paise=EXCLUDED.free_shipping_threshold_paise,
+         estimated_delivery_days=EXCLUDED.estimated_delivery_days,
+         whatsapp_number=EXCLUDED.whatsapp_number, updated_at=NOW()`,
+      [
+        s.businessName,
+        s.supportEmail,
+        s.demoPricingActive,
+        s.gatewayProvider,
+        s.gatewayEnabled,
+        s.codEnabled,
+        s.shippingChargePaise ?? 0,
+        s.freeShippingThresholdPaise ?? 0,
+        s.estimatedDeliveryDays ?? '3-5 business days',
+        s.whatsappNumber ?? '',
+      ]
     );
   }
   return store.settings;

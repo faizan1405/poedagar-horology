@@ -59,6 +59,10 @@ interface StoreSettings {
   gatewayProvider: string;
   gatewayEnabled: boolean;
   codEnabled: boolean;
+  shippingChargePaise?: number;
+  freeShippingThresholdPaise?: number;
+  estimatedDeliveryDays?: string;
+  whatsappNumber?: string;
 }
 
 interface AdminPanelProps {
@@ -295,6 +299,63 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
               />
             </div>
 
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs text-[#5A554C] uppercase">Shipping Charge (₹)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={Math.round((settings.shippingChargePaise ?? 0) / 100)}
+                  onChange={(e) =>
+                    setSettings({ ...settings, shippingChargePaise: Math.max(0, Number(e.target.value)) * 100 })
+                  }
+                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#5A554C] uppercase">Free Shipping Threshold (₹)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={Math.round((settings.freeShippingThresholdPaise ?? 0) / 100)}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      freeShippingThresholdPaise: Math.max(0, Number(e.target.value)) * 100,
+                    })
+                  }
+                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#5A554C] uppercase">Estimated Delivery</label>
+                <input
+                  type="text"
+                  value={settings.estimatedDeliveryDays ?? '3-5 business days'}
+                  onChange={(e) => setSettings({ ...settings, estimatedDeliveryDays: e.target.value })}
+                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#5A554C] uppercase">WhatsApp Concierge Number</label>
+                <input
+                  type="text"
+                  placeholder="919876543210"
+                  value={settings.whatsappNumber ?? ''}
+                  onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
+                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={settings.gatewayEnabled}
+                onChange={(e) => setSettings({ ...settings, gatewayEnabled: e.target.checked })}
+                className="accent-[#8B6524]"
+              />
+              <span>Enable Online Payment Gateway (Only after owner credentials &amp; approval)</span>
+            </label>
             <button
               type="submit"
               className="w-full bg-[#17171A] py-3.5 text-xs font-medium tracking-[0.16em] text-[#F6F2EA] uppercase transition-colors hover:bg-[#2B2B30]"
@@ -691,6 +752,63 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
                 className="accent-[#8B6524]"
               />
               <span>Enable Cash on Delivery (Only after owner policy confirmation)</span>
+            </label>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs text-[#5A554C] uppercase">Shipping Charge (₹)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={Math.round((settings.shippingChargePaise ?? 0) / 100)}
+                  onChange={(e) =>
+                    setSettings({ ...settings, shippingChargePaise: Math.max(0, Number(e.target.value)) * 100 })
+                  }
+                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#5A554C] uppercase">Free Shipping Threshold (₹)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={Math.round((settings.freeShippingThresholdPaise ?? 0) / 100)}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      freeShippingThresholdPaise: Math.max(0, Number(e.target.value)) * 100,
+                    })
+                  }
+                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#5A554C] uppercase">Estimated Delivery</label>
+                <input
+                  type="text"
+                  value={settings.estimatedDeliveryDays ?? '3-5 business days'}
+                  onChange={(e) => setSettings({ ...settings, estimatedDeliveryDays: e.target.value })}
+                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#5A554C] uppercase">WhatsApp Concierge Number</label>
+                <input
+                  type="text"
+                  placeholder="919876543210"
+                  value={settings.whatsappNumber ?? ''}
+                  onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
+                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={settings.gatewayEnabled}
+                onChange={(e) => setSettings({ ...settings, gatewayEnabled: e.target.checked })}
+                className="accent-[#8B6524]"
+              />
+              <span>Enable Online Payment Gateway (Only after owner credentials &amp; approval)</span>
             </label>
             <button
               type="submit"
