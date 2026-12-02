@@ -1,5 +1,8 @@
+import { useRef } from 'react';
+import { useGSAP } from '@gsap/react';
 import { ArrowUpRight } from 'lucide-react';
 import { WATCH_COLLECTION } from '../data/watches';
+import { animateStaggerSequence } from '../lib/revealAnimations';
 
 interface FooterProps {
   onNavigateWatch: (slug: string) => void;
@@ -14,10 +17,19 @@ export function Footer({
   onNavigateAdmin,
   onOpenConcierge,
 }: FooterProps) {
+  const footerRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      animateStaggerSequence('.footer-reveal', footerRef.current, 0.1);
+    },
+    { scope: footerRef }
+  );
+
   return (
-    <footer className="border-t border-white/10 bg-[#17171A] py-16 text-[#F6F2EA]">
+    <footer ref={footerRef} className="border-t border-white/10 bg-[#17171A] py-16 text-[#F6F2EA]">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+        <div className="footer-reveal grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <button
               type="button"

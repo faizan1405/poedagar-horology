@@ -10,6 +10,7 @@ import { useCart } from '../context/cart-context';
 import { formatInr } from '../lib/currency';
 import { MagneticButton } from './MagneticButton';
 import { TiltCard } from './TiltCard';
+import { animateImageCurtain } from '../lib/revealAnimations';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
@@ -61,7 +62,8 @@ export function CollectionPreviewSection({
         });
       }
 
-      if (clipImageRef.current) {
+      animateImageCurtain(clipImageRef.current, 'left', sectionRef.current, 0.1);
+      if (false && clipImageRef.current) {
         gsap.fromTo(
           clipImageRef.current,
           { clipPath: 'inset(0 0 100% 0)' },

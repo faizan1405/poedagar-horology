@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
+import { animateImageCurtain } from '../lib/revealAnimations';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
@@ -63,6 +64,8 @@ export function HeroSection() {
         ease: 'power3.out',
         clearProps: 'transform,opacity',
       });
+
+      animateImageCurtain(imageWrapRef.current, 'right', undefined, 0.18);
 
       // 3. Scroll-driven cinematic watch zoom, perspective, and subtle rotation
       if (imageWrapRef.current) {

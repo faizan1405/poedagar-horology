@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { TiltCard } from './TiltCard';
+import { animateBlurSharp } from '../lib/revealAnimations';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
@@ -64,6 +65,7 @@ export function CraftsmanshipSection() {
           },
         });
       }
+      animateBlurSharp('.craft-pillar', sectionRef.current, 0.12, 0.1);
 
       const cards = gsap.utils.toArray<HTMLElement>('.craft-pillar-card');
       cards.forEach((card, idx) => {
@@ -80,6 +82,7 @@ export function CraftsmanshipSection() {
           },
         });
       });
+      animateBlurSharp('.craft-pillar-card', sectionRef.current, 0.12, 0.1);
 
       gsap.from('.craft-reveal', {
         y: 26,
