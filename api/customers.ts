@@ -1,6 +1,6 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getPool } from './_lib/store';
-import { requireAdmin, sendJson } from './_lib/auth';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { getPool } from './_lib/store.js';
+import { isAdminAuthenticated, sendJson } from './_lib/auth.js';
 
 export interface CustomerSummary {
   id: number;
@@ -22,8 +22,10 @@ export interface CustomerSummary {
   }>;
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (!requireAdmin(req, res)) return;
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  if (!isAdminAuthenticated(req)) {
+    return sendJson(res, 401, { error: 'Unauthorized' });
+  }
 
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');

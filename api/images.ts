@@ -1,16 +1,18 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import crypto from 'node:crypto';
-import { getPool } from './_lib/store';
-import { requireAdmin, sendJson, parseJsonBody } from './_lib/auth';
+import { getPool } from './_lib/store.js';
+import { isAdminAuthenticated, sendJson, readJsonBody } from './_lib/auth.js';
 
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_BYTES = 2 * 1024 * 1024; // 2 MB
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const pool = getPool();
+  const urlObj = new URL(req.url || '/', 'http://localhost');
+  const idParam = urlObj.searchParams.get('id')?.trim() || '';
 
   if (req.method === 'GET') {
-    const id = typeof req.query?.id === 'string' ? req.query.id.trim() : '';
+    const id = idParam;
     if (!id) {
       return sendJson(res, 400, { error: 'Image id is required.' });
     }
@@ -39,11 +41,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (req.method === 'POST') {
-    if (!requireAdmin(req, res)) return;
+    if (!isAdminAuthenticated(req)) {
+      return sendJson(res, 401, { error: 'Unauthorized' });
+    }
     if (!pool) {
       return sendJson(res, 503, { error: 'Persistent database storage is required for image uploads.' });
     }
-    const body = parseJsonBody(req) as { mimeType?: string; dataBase64?: string };
+    const body = (await readJsonBody(req)) as { mimeType?: string; dataBase64?: string };
     const mimeType = typeof body.mimeType === 'string' ? body.mimeType.trim().toLowerCase() : '';
     const dataBase64 = typeof body.dataBase64 === 'string' ? body.dataBase64.trim() : '';
 
@@ -74,8 +78,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (req.method === 'DELETE') {
-    if (!requireAdmin(req, res)) return;
-    const id = typeof req.query?.id === 'string' ? req.query.id.trim() : '';
+    if (!isAdminAuthenticated(req)) {
+      return sendJson(res, 401, { error: 'Unauthorized' });
+    }
+    const id = idParam;
     if (!id) {
       return sendJson(res, 400, { error: 'Image id is required.' });
     }
