@@ -11,27 +11,27 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 const PILLARS = [
   {
     number: '01',
-    title: 'Sunburst & Roman Dials',
+    title: 'Sunburst Dial Architecture',
     description:
-      'From the matte black dial with gold-tone Roman numerals and crystal markers to the radial Midnight Blue and Burgundy sunburst dials, each face is framed for immediate legibility.',
-    image: '/assets/watch-gold-front.jpg',
-    caption: 'Noir & Gold · Roman & Crystal Dial',
+      'Radial Burgundy, Midnight Blue, and Emerald Green sunburst dials framed under a scratch-resistant crystal lens with a crisp date aperture at 3 o’clock.',
+    image: '/api/images?id=img_2ef05c96bad74eea',
+    caption: 'Burgundy Sunburst 50M · Quartz',
   },
   {
     number: '02',
-    title: 'Multi-Link Stainless Steel',
+    title: 'Corrosion-Resistant Steel',
     description:
-      'Every edition in the trio is fitted with a multi-link stainless steel bracelet—executed in two-tone silver and gold or full polished steel.',
-    image: '/assets/watch-blue-travertine.jpg',
-    caption: 'Midnight Blue · Brushed & Polished Steel',
+      'Every edition features a corrosion-resistant stainless steel case, adjustable multi-link bracelet, and a secure fold-over push-button deployment clasp.',
+    image: '/api/images?id=img_45e22d890850800f',
+    caption: 'Midnight Blue Sunburst 50M · Stainless Steel',
   },
   {
     number: '03',
-    title: 'Water Resistance Transparency',
+    title: '5 ATM (50M) Water Resistance',
     description:
-      'Midnight Blue and Burgundy dial prints state 30M Water Resistant, while the Noir & Gold supplier sheet prints "30ATM"—flagged as conflicting supplier data pending owner confirmation.',
-    image: '/assets/watch-burgundy-front.jpg',
-    caption: 'Burgundy Sunburst · 30M Dial Print',
+      'Rated to 5 ATM (50 meters) for everyday confidence—safe for rain, handwashing, and light splashes, powered by reliable quartz movement.',
+    image: '/api/images?id=img_004a43098afa573f',
+    caption: 'Emerald Green Sunburst 50M · 50M Water Resistant',
   },
 ];
 
