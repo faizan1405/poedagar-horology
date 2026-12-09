@@ -14,6 +14,20 @@ interface OrderConfirmation {
   persistedMode: 'api' | 'local_fallback';
 }
 
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if ((window as unknown as { Razorpay?: unknown }).Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void }) {
   const {
     items,
@@ -65,6 +79,86 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
     }
 
     setSubmitting(true);
+    try {
+      const rzpCreate = await fetch('/api/payments/razorpay/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+        }),
+      });
+      if (rzpCreate.ok) {
+        const rzpData = (await rzpCreate.json()) as {
+          keyId: string;
+          razorpayOrderId: string;
+          amountPaise: number;
+          currency: string;
+        };
+        const loaded = await loadRazorpayScript();
+        if (!loaded) {
+          setErrorMsg('Unable to load Razorpay Checkout. Please check your connection.');
+          return;
+        }
+        const Rzp = (window as unknown as { Razorpay: new (opts: Record<string, unknown>) => { open: () => void } }).Razorpay;
+        const rzp = new Rzp({
+          key: rzpData.keyId,
+          amount: rzpData.amountPaise,
+          currency: rzpData.currency,
+          name: 'POEDAGAR Horology',
+          description: 'Timepiece Order',
+          order_id: rzpData.razorpayOrderId,
+          prefill: {
+            name: customerName.trim(),
+            email: customerEmail.trim(),
+            contact: customerMobile.trim(),
+          },
+          theme: { color: '#B8924A' },
+          handler: async (response: {
+            razorpay_order_id: string;
+            razorpay_payment_id: string;
+            razorpay_signature: string;
+          }) => {
+            const verifyRes = await fetch('/api/payments/razorpay/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                ...response,
+                customerName: customerName.trim(),
+                customerEmail: customerEmail.trim(),
+                customerMobile: customerMobile.trim(),
+                shippingAddress: shippingAddress.trim(),
+                billingAddress: sameBilling ? shippingAddress.trim() : billingAddress.trim(),
+                indianPin: indianPin.trim(),
+                indianState,
+                items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+              }),
+            });
+            if (verifyRes.ok) {
+              const vData = (await verifyRes.json()) as { orderCode: string; totalPaise: number };
+              setConfirmation({
+                orderCode: vData.orderCode,
+                totalPaise: vData.totalPaise,
+                customerName: customerName.trim(),
+                indianPin: indianPin.trim(),
+                indianState,
+                isDemoOrder: false,
+                persistedMode: 'api',
+              });
+              clearCart();
+              setCheckoutStep('confirmed');
+              onOrderCompleted?.();
+            } else {
+              setErrorMsg('Payment verification failed. Please contact support.');
+            }
+          },
+        });
+        rzp.open();
+        return;
+      }
+    } catch {
+      // fall through to standard /api/orders
+    }
+
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',

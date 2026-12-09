@@ -75,6 +75,7 @@ type AdminTab = 'overview' | 'products' | 'orders' | 'customers' | 'enquiries' |
 export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelProps) {
   const [authenticated, setAuthenticated] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [health, setHealth] = useState<{
@@ -156,7 +157,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
       const res = await fetch('/api/admin/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email, password }),
       });
       if (res.ok) {
         setAuthenticated(true);
@@ -287,6 +288,19 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
               <label className="block text-[13px] tracking-[0.14em] text-[#5A554C] uppercase">
+                Admin Email
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@butterpapermanufacturer.com"
+                className="mt-1.5 w-full border border-[#17171A]/20 bg-[#F6F2EA] px-3.5 py-2.5 text-sm outline-none focus:border-[#8B6524]"
+              />
+            </div>
+            <div>
+              <label className="block text-[13px] tracking-[0.14em] text-[#5A554C] uppercase">
                 Admin Password
               </label>
               <input
@@ -299,63 +313,6 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs text-[#5A554C] uppercase">Shipping Charge (₹)</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={Math.round((settings.shippingChargePaise ?? 0) / 100)}
-                  onChange={(e) =>
-                    setSettings({ ...settings, shippingChargePaise: Math.max(0, Number(e.target.value)) * 100 })
-                  }
-                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-[#5A554C] uppercase">Free Shipping Threshold (₹)</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={Math.round((settings.freeShippingThresholdPaise ?? 0) / 100)}
-                  onChange={(e) =>
-                    setSettings({
-                      ...settings,
-                      freeShippingThresholdPaise: Math.max(0, Number(e.target.value)) * 100,
-                    })
-                  }
-                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-[#5A554C] uppercase">Estimated Delivery</label>
-                <input
-                  type="text"
-                  value={settings.estimatedDeliveryDays ?? '3-5 business days'}
-                  onChange={(e) => setSettings({ ...settings, estimatedDeliveryDays: e.target.value })}
-                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-[#5A554C] uppercase">WhatsApp Concierge Number</label>
-                <input
-                  type="text"
-                  placeholder="919876543210"
-                  value={settings.whatsappNumber ?? ''}
-                  onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
-                  className="mt-1 w-full border border-[#17171A]/15 px-3 py-2 text-sm"
-                />
-              </div>
-            </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={settings.gatewayEnabled}
-                onChange={(e) => setSettings({ ...settings, gatewayEnabled: e.target.checked })}
-                className="accent-[#8B6524]"
-              />
-              <span>Enable Online Payment Gateway (Only after owner credentials &amp; approval)</span>
-            </label>
             <button
               type="submit"
               className="w-full bg-[#17171A] py-3.5 text-xs font-medium tracking-[0.16em] text-[#F6F2EA] uppercase transition-colors hover:bg-[#2B2B30]"
