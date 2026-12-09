@@ -84,6 +84,21 @@ export function Footer({
           <span className="font-mono-tech">POEDAGAR Horology Collection</span>
           <div className="flex items-center gap-4">
             <span className="font-mono-tech">INR (₹) Storefront · Official Collection</span>
+            <a href="#/privacy" className="font-mono-tech text-[#D8D2C7]/80 hover:text-[#C9A96E] hover:underline">
+              Privacy
+            </a>
+            <a href="#/terms" className="font-mono-tech text-[#D8D2C7]/80 hover:text-[#C9A96E] hover:underline">
+              Terms
+            </a>
+            <a href="#/shipping" className="font-mono-tech text-[#D8D2C7]/80 hover:text-[#C9A96E] hover:underline">
+              Shipping
+            </a>
+            <a href="#/refund" className="font-mono-tech text-[#D8D2C7]/80 hover:text-[#C9A96E] hover:underline">
+              Refund &amp; Return
+            </a>
+            <a href="#/cancellation" className="font-mono-tech text-[#D8D2C7]/80 hover:text-[#C9A96E] hover:underline">
+              Cancellation
+            </a>
             <a
               href="#/track-order"
               className="font-mono-tech text-[#D8D2C7] hover:text-[#C9A96E] hover:underline"
