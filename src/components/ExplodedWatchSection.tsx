@@ -260,8 +260,8 @@ export function ExplodedWatchSection() {
           {/* Subtle edge vignette */}
           <div className="pointer-events-none absolute inset-0 z-[70] bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/45" />
 
-          {/* Animated Desktop SVG Arrow Pointers & Luxury Callout Cards (Right Side) */}
-          <div className="pointer-events-none absolute inset-0 z-[80] hidden md:block">
+          {/* Animated SVG Arrow Pointers & Luxury Callout Cards (Visible on Narrow Panes & Desktop) */}
+          <div className="pointer-events-none absolute inset-0 z-[80] block">
             {LAYER_CALLOUTS.map((item, idx) => {
               const localVis = easeOutCubic((progress - item.revealStart) / 0.14);
               const nextStart = LAYER_CALLOUTS[idx + 1]?.revealStart ?? 1.05;
@@ -337,25 +337,25 @@ export function ExplodedWatchSection() {
 
                   {/* Luxury Framed Component Callout Card with Blur-to-Sharp Slide-In */}
                   <div
-                    className={`absolute border border-l-[3px] px-4 py-2.5 backdrop-blur-md transition-all duration-300 ${
+                    className={`absolute border border-l-[3px] px-2.5 py-1.5 backdrop-blur-md transition-all duration-300 sm:px-4 sm:py-2.5 ${
                       isCurrent
                         ? 'border-[#E5C98E] border-l-[#FFF2CC] bg-[#16151C]/95 shadow-[0_0_28px_rgba(229,201,142,0.3)]'
                         : 'border-[#C9A96E]/45 border-l-[#E5C98E] bg-[#0C0C10]/85'
                     }`}
                     style={{
-                      left: '61%',
-                      width: '33%',
+                      left: '60.5%',
+                      width: '37%',
                       maxWidth: '380px',
                       filter: `blur(${((1 - localVis) * 6).toFixed(1)}px)`,
                       transform: `translateX(${(1 - localVis) * 42}px) scale(${isCurrent ? 1.03 : 1})`,
                     }}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-[clamp(14px,1.2vw,19px)] font-medium tracking-[0.14em] text-[#F6F2EA] uppercase">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="font-display text-[clamp(10px,1.2vw,19px)] font-medium tracking-[0.12em] text-[#F6F2EA] uppercase">
                         {item.title}
                       </span>
                       <span
-                        className={`font-mono-tech px-1.5 py-0.5 text-[10px] tracking-[0.18em] ${
+                        className={`font-mono-tech px-1 py-0.5 text-[9px] tracking-[0.14em] sm:px-1.5 sm:text-[10px] ${
                           isCurrent
                             ? 'bg-[#E5C98E] font-semibold text-[#0A0A0D]'
                             : 'border border-[#C9A96E]/40 text-[#C9A96E]'
@@ -364,7 +364,7 @@ export function ExplodedWatchSection() {
                         0{idx + 1}
                       </span>
                     </div>
-                    <div className="font-mono-tech mt-1 text-[clamp(11px,0.88vw,13px)] tracking-[0.09em] text-[#E5DFD3]/90 uppercase">
+                    <div className="font-mono-tech mt-0.5 text-[clamp(8px,0.88vw,13px)] tracking-[0.06em] text-[#E5DFD3]/90 uppercase">
                       {item.spec}
                     </div>
                   </div>
@@ -374,23 +374,8 @@ export function ExplodedWatchSection() {
           </div>
         </div>
 
-        {/* Mobile Compact Spec Strip + Illustrative Disclaimer */}
+        {/* Illustrative Disclaimer */}
         <div className="relative z-20 mx-auto w-full max-w-7xl px-5 pb-6 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-2 gap-2 md:hidden">
-            {LAYER_CALLOUTS.map((item) => (
-              <div
-                key={item.id}
-                className="border border-[#C9A96E]/30 bg-[#0C0C10]/90 px-3 py-2"
-              >
-                <div className="font-display text-xs tracking-[0.12em] text-[#C9A96E] uppercase">
-                  {item.title}
-                </div>
-                <div className="font-mono-tech mt-0.5 text-[11px] text-[#D8D2C7]/85">
-                  {item.spec}
-                </div>
-              </div>
-            ))}
-          </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-[#D8D2C7]/65">
             <span>
