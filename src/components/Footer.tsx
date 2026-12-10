@@ -14,7 +14,7 @@ interface FooterProps {
 export function Footer({
   onNavigateWatch,
   onNavigateHome,
-  onNavigateAdmin,
+  onNavigateAdmin: _onNavigateAdmin,
   onOpenConcierge,
 }: FooterProps) {
   const footerRef = useRef<HTMLElement>(null);
@@ -105,13 +105,6 @@ export function Footer({
             >
               Track Order
             </a>
-            <button
-              type="button"
-              onClick={onNavigateAdmin}
-              className="font-mono-tech text-[#C9A96E] hover:underline"
-            >
-              Admin Console
-            </button>
           </div>
         </div>
       </div>
