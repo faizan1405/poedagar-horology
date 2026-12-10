@@ -86,49 +86,55 @@ const LAYER_CALLOUTS = [
     id: 'crystal',
     title: 'CRYSTAL LENS',
     spec: 'Scratch-Resistant Crystal',
-    yPct: 11,
-    dotX: 48,
-    revealStart: 0.22,
+    dotY: 11,
+    cardY: 13,
+    dotX: 47.5,
+    revealStart: 0.20,
   },
   {
     id: 'dial',
     title: 'DIAL',
     spec: 'Midnight Blue Sunburst · 50M',
-    yPct: 24,
+    dotY: 24,
+    cardY: 26.5,
     dotX: 49,
-    revealStart: 0.34,
+    revealStart: 0.32,
   },
   {
     id: 'hands',
     title: 'HANDS',
     spec: 'Faceted Silver Dauphine',
-    yPct: 34,
-    dotX: 47,
-    revealStart: 0.46,
+    dotY: 34,
+    cardY: 40,
+    dotX: 46.5,
+    revealStart: 0.44,
   },
   {
     id: 'movement',
     title: 'MOVEMENT',
     spec: 'Japanese / Swiss Quartz',
-    yPct: 46,
-    dotX: 49,
-    revealStart: 0.58,
+    dotY: 46,
+    cardY: 53.5,
+    dotX: 48.5,
+    revealStart: 0.56,
   },
   {
     id: 'case',
     title: 'CASE & CROWN',
     spec: 'Corrosion-Resistant Stainless Steel',
-    yPct: 60,
-    dotX: 52,
-    revealStart: 0.70,
+    dotY: 60,
+    cardY: 67,
+    dotX: 51.5,
+    revealStart: 0.68,
   },
   {
     id: 'strap',
     title: 'STRAP',
     spec: 'Adjustable Link · Deployment Clasp',
-    yPct: 79,
-    dotX: 50,
-    revealStart: 0.82,
+    dotY: 79,
+    cardY: 80.5,
+    dotX: 49.5,
+    revealStart: 0.80,
   },
 ];
 
@@ -276,111 +282,119 @@ export function ExplodedWatchSection() {
           {/* Subtle edge vignette */}
           <div className="pointer-events-none absolute inset-0 z-[70] bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/45" />
 
-          {/* Animated SVG Arrow Pointers & Luxury Callout Cards (Visible on Narrow Panes & Desktop) */}
+          {/* Animated SVG Elbow Arrow Pointers & Symmetrically Aligned Luxury Callout Cards */}
           <div className="pointer-events-none absolute inset-0 z-[80] block">
+            {/* Full-canvas SVG for crisp angled elbow arrows connecting each watch layer to its aligned card */}
+            <svg
+              className="absolute inset-0 h-full w-full overflow-visible"
+              viewBox="0 0 1000 562.5"
+              preserveAspectRatio="none"
+            >
+              {LAYER_CALLOUTS.map((item, idx) => {
+                const localVis = easeOutCubic((progress - item.revealStart) / 0.14);
+                const nextStart = LAYER_CALLOUTS[idx + 1]?.revealStart ?? 1.05;
+                const isCurrent = progress >= item.revealStart && progress < nextStart;
+                if (localVis <= 0.01) return null;
+
+                const x1 = item.dotX * 10 + 10;
+                const y1 = item.dotY * 5.625;
+                const xMid = 572;
+                const x2 = 618;
+                const y2 = item.cardY * 5.625;
+                const pathD = `M ${x2} ${y2} L ${xMid} ${y2} L ${x1} ${y1}`;
+
+                return (
+                  <g key={`arrow-${item.id}`} opacity={localVis}>
+                    {/* Base refined champagne gold elbow path */}
+                    <path
+                      d={pathD}
+                      fill="none"
+                      stroke={isCurrent ? 'rgba(243, 217, 155, 0.9)' : 'rgba(201, 169, 110, 0.5)'}
+                      strokeWidth={isCurrent ? '1.6' : '1.15'}
+                    />
+                    {/* Traveling light pulse flowing toward the watch component */}
+                    <path
+                      d={pathD}
+                      fill="none"
+                      stroke="#FFF6DC"
+                      strokeWidth="1.9"
+                      strokeDasharray="16 38"
+                    >
+                      <animate
+                        attributeName="stroke-dashoffset"
+                        from="54"
+                        to="0"
+                        dur={isCurrent ? '1.3s' : '2.8s'}
+                        repeatCount="indefinite"
+                      />
+                    </path>
+                    {/* Sleek directional chevron arrowhead pointing into the layer */}
+                    <polygon
+                      points={`${x1 - 5},${y1} ${x1 + 6},${y1 - 4.2} ${x1 + 3.5},${y1} ${x1 + 6},${y1 + 4.2}`}
+                      fill="#F3D99B"
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+
+            {/* Target Beacons + Evenly Spaced Right-Column Luxury Cards */}
             {LAYER_CALLOUTS.map((item, idx) => {
               const localVis = easeOutCubic((progress - item.revealStart) / 0.14);
               const nextStart = LAYER_CALLOUTS[idx + 1]?.revealStart ?? 1.05;
               const isCurrent = progress >= item.revealStart && progress < nextStart;
 
               return (
-                <div
-                  key={item.id}
-                  className="absolute left-0 right-0 flex items-center"
-                  style={{
-                    top: `${item.yPct}%`,
-                    transform: 'translateY(-50%)',
-                    opacity: localVis,
-                  }}
-                >
-                  {/* Pulsing target beacon ring on the exact component */}
+                <div key={item.id} style={{ opacity: localVis }}>
+                  {/* Pulsing target beacon at exact watch component coordinates */}
                   <div
                     className="absolute -translate-x-1/2 -translate-y-1/2"
-                    style={{ left: `${item.dotX}%`, top: '50%' }}
+                    style={{ left: `${item.dotX}%`, top: `${item.dotY}%` }}
                   >
                     <span
-                      className={`absolute -inset-2.5 rounded-full border-2 border-[#E5C98E]/80 ${
-                        isCurrent ? 'animate-ping' : 'opacity-35'
+                      className={`absolute -inset-2 rounded-full border border-[#E5C98E]/75 ${
+                        isCurrent ? 'animate-ping' : 'opacity-30'
                       }`}
                     />
-                    <span className="relative block h-3 w-3 rounded-full border border-[#070709] bg-[#F3D99B] shadow-[0_0_16px_#E5C98E]" />
+                    <span className="relative block h-2.5 w-2.5 rounded-full border border-[#070709] bg-[#F3D99B] shadow-[0_0_12px_#E5C98E]" />
                   </div>
 
-                  {/* Bold SVG directional arrow with traveling gold pulse pointing at the component */}
-                  <svg
-                    className="absolute overflow-visible"
-                    style={{
-                      left: `${item.dotX + 1.1}%`,
-                      width: `${59.8 - item.dotX}%`,
-                      height: '32px',
-                      top: '50%',
-                      transform: `translateY(-50%) scaleX(${localVis})`,
-                      transformOrigin: 'right center',
-                    }}
-                    viewBox="0 0 180 32"
-                    preserveAspectRatio="none"
-                  >
-                    {/* Sharp luxury chevron arrowhead pointing left at the watch part */}
-                    <polygon points="0,16 18,7 13,16 18,25" fill="#F3D99B" />
-                    {/* Base gold shaft */}
-                    <line
-                      x1="12"
-                      y1="16"
-                      x2="180"
-                      y2="16"
-                      stroke="rgba(229, 201, 142, 0.55)"
-                      strokeWidth="2"
-                    />
-                    {/* Animated flowing gold shimmer dash along the arrow */}
-                    <line
-                      x1="12"
-                      y1="16"
-                      x2="180"
-                      y2="16"
-                      stroke="#FFF2CC"
-                      strokeWidth="2.4"
-                      strokeDasharray="18 28"
-                    >
-                      <animate
-                        attributeName="stroke-dashoffset"
-                        from="0"
-                        to="46"
-                        dur={isCurrent ? '1.1s' : '2.4s'}
-                        repeatCount="indefinite"
-                      />
-                    </line>
-                  </svg>
-
-                  {/* Luxury Framed Component Callout Card with Blur-to-Sharp Slide-In */}
+                  {/* Symmetrically Aligned Luxury Glass Card */}
                   <div
-                    className={`absolute border border-l-[3px] px-2.5 py-1.5 backdrop-blur-md transition-all duration-300 sm:px-4 sm:py-2.5 ${
+                    className={`absolute rounded-[2px] border px-3 py-1.5 backdrop-blur-md transition-all duration-300 sm:px-4 sm:py-2 ${
                       isCurrent
-                        ? 'border-[#E5C98E] border-l-[#FFF2CC] bg-[#16151C]/95 shadow-[0_0_28px_rgba(229,201,142,0.3)]'
-                        : 'border-[#C9A96E]/45 border-l-[#E5C98E] bg-[#0C0C10]/85'
+                        ? 'border-[#E5C98E]/90 bg-gradient-to-r from-[#18161E]/95 to-[#101016]/92 shadow-[0_6px_28px_rgba(201,169,110,0.22)]'
+                        : 'border-[#C9A96E]/30 bg-[#0B0B10]/82'
                     }`}
                     style={{
-                      left: '60.5%',
-                      width: '37%',
-                      maxWidth: '380px',
-                      filter: `blur(${((1 - localVis) * 6).toFixed(1)}px)`,
-                      transform: `translateX(${(1 - localVis) * 42}px) scale(${isCurrent ? 1.03 : 1})`,
+                      left: '62%',
+                      top: `${item.cardY}%`,
+                      width: '34.5%',
+                      maxWidth: '375px',
+                      filter: `blur(${((1 - localVis) * 5).toFixed(1)}px)`,
+                      transform: `translate3d(${((1 - localVis) * 32).toFixed(1)}px, -50%, 0) scale(${isCurrent ? 1.02 : 1})`,
                     }}
                   >
-                    <div className="flex items-center justify-between gap-1.5">
-                      <span className="font-display text-[clamp(10px,1.2vw,19px)] font-medium tracking-[0.12em] text-[#F6F2EA] uppercase">
+                    <div
+                      className={`absolute inset-y-0 left-0 w-[2px] transition-colors ${
+                        isCurrent ? 'bg-[#F3D99B]' : 'bg-[#C9A96E]/55'
+                      }`}
+                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-[clamp(10px,1.15vw,17px)] font-medium tracking-[0.16em] text-[#F6F2EA] uppercase">
                         {item.title}
                       </span>
                       <span
-                        className={`font-mono-tech px-1 py-0.5 text-[9px] tracking-[0.14em] sm:px-1.5 sm:text-[10px] ${
+                        className={`font-mono-tech rounded-[2px] px-1.5 py-0.5 text-[9px] tracking-[0.16em] sm:text-[10px] ${
                           isCurrent
                             ? 'bg-[#E5C98E] font-semibold text-[#0A0A0D]'
-                            : 'border border-[#C9A96E]/40 text-[#C9A96E]'
+                            : 'text-[#C9A96E]/80'
                         }`}
                       >
                         0{idx + 1}
                       </span>
                     </div>
-                    <div className="font-mono-tech mt-0.5 text-[clamp(8px,0.88vw,13px)] tracking-[0.06em] text-[#E5DFD3]/90 uppercase">
+                    <div className="font-mono-tech mt-0.5 text-[clamp(8px,0.82vw,12px)] tracking-[0.08em] text-[#D8D2C7]/85 uppercase">
                       {item.spec}
                     </div>
                   </div>
