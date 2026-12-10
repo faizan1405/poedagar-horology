@@ -174,6 +174,10 @@ export function ExplodedWatchSection() {
   const pct = Math.round(clamp01(progress) * 100);
   const stageLabel = getStageLabel(pct);
 
+  // 0%–12%: 10/10 photorealistic sealed assembled watch; 12%–24%: silky handoff into the 6 physical layers
+  const sealedOpacity = clamp01(1 - (progress - 0.08) / 0.14);
+  const layersMasterOpacity = clamp01((progress - 0.06) / 0.14);
+
   return (
     <div ref={wrapperRef}>
       <section
@@ -218,6 +222,17 @@ export function ExplodedWatchSection() {
             className="absolute inset-0 h-full w-full object-cover"
           />
 
+          {/* 0%–20%: 10/10 Museum-Grade Completely Sealed Assembled Watch */}
+          <img
+            src="/assets/watch-blue-assembled-dark.jpg"
+            alt="POEDAGAR Midnight Blue Sunburst 50M — Fully Assembled"
+            className="pointer-events-none absolute inset-0 z-[65] h-full w-full object-cover will-change-transform"
+            style={{
+              opacity: sealedOpacity,
+              transform: `scale(${(1 + (1 - sealedOpacity) * 0.05).toFixed(4)}) translate3d(0, ${((1 - sealedOpacity) * 14).toFixed(2)}px, 0)`,
+            }}
+          />
+
           {/* Subtle warm golden ambient light bloom that intensifies as caliber is revealed */}
           <div
             className="pointer-events-none absolute inset-0 z-[5] transition-opacity duration-150"
@@ -236,11 +251,12 @@ export function ExplodedWatchSection() {
             const currentOffsetY = layer.assembledOffsetYPct * (1 - localT);
             // Hide internal movement slightly until case & dial start parting so assembled watch looks sealed
             const layerOpacity =
-              layer.id === 'movement'
+              layersMasterOpacity *
+              (layer.id === 'movement'
                 ? clamp01(0.15 + localT * 1.4)
                 : layer.id === 'hands'
                   ? clamp01(0.35 + localT * 1.2)
-                  : 1;
+                  : 1);
 
             return (
               <img
