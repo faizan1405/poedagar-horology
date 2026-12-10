@@ -2,42 +2,87 @@ import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { EXPLODED_CALLOUTS } from '../data/watches';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 function getExplosionFactor(progress: number): number {
-  if (progress <= 0.15) return 0;
-  if (progress < 0.45) {
-    const t = (progress - 0.15) / 0.3;
+  if (progress <= 0.14) return 0;
+  if (progress < 0.44) {
+    const t = (progress - 0.14) / 0.3;
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
-  if (progress <= 0.6) return 1;
+  if (progress <= 0.62) return 1;
   if (progress < 0.9) {
-    const t = (progress - 0.6) / 0.3;
+    const t = (progress - 0.62) / 0.28;
     const inv = 1 - t;
     return inv < 0.5 ? 4 * inv * inv * inv : 1 - Math.pow(-2 * inv + 2, 3) / 2;
   }
   return 0;
 }
 
-type StageLabel =
-  | 'Assembled'
-  | 'Disassembling'
-  | 'Exploded View'
-  | 'Reassembling';
+type StageLabel = 'Assembled' | 'Disassembling' | 'Exploded View' | 'Reassembling';
 
 function getStageLabel(progress: number): StageLabel {
-  if (progress <= 0.15 || progress >= 0.9) return 'Assembled';
-  if (progress < 0.45) return 'Disassembling';
-  if (progress <= 0.6) return 'Exploded View';
+  if (progress <= 0.14 || progress >= 0.9) return 'Assembled';
+  if (progress < 0.44) return 'Disassembling';
+  if (progress <= 0.62) return 'Exploded View';
   return 'Reassembling';
 }
+
+const LAYER_CALLOUTS = [
+  {
+    id: 'crystal',
+    title: 'CRYSTAL LENS',
+    spec: 'Scratch-Resistant Crystal',
+    yPct: 11,
+    dotX: 48,
+    threshold: 0.22,
+  },
+  {
+    id: 'dial',
+    title: 'DIAL',
+    spec: 'Midnight Blue Sunburst · 50M',
+    yPct: 24,
+    dotX: 49,
+    threshold: 0.32,
+  },
+  {
+    id: 'hands',
+    title: 'HANDS',
+    spec: 'Faceted Silver Dauphine',
+    yPct: 34,
+    dotX: 47,
+    threshold: 0.42,
+  },
+  {
+    id: 'movement',
+    title: 'MOVEMENT',
+    spec: 'Japanese / Swiss Quartz',
+    yPct: 46,
+    dotX: 49,
+    threshold: 0.52,
+  },
+  {
+    id: 'case',
+    title: 'CASE & CROWN',
+    spec: 'Corrosion-Resistant Stainless Steel',
+    yPct: 60,
+    dotX: 52,
+    threshold: 0.62,
+  },
+  {
+    id: 'strap',
+    title: 'STRAP',
+    spec: 'Adjustable Link · Deployment Clasp',
+    yPct: 79,
+    dotX: 50,
+    threshold: 0.72,
+  },
+];
 
 export function ExplodedWatchSection() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [progress, setProgress] = useState(() =>
     typeof window !== 'undefined' &&
@@ -48,231 +93,163 @@ export function ExplodedWatchSection() {
 
   useGSAP(
     () => {
-      const canvas = canvasRef.current;
       const section = sectionRef.current;
-      if (!canvas || !section) return;
-
-      const ctx2d = canvas.getContext('2d');
-      if (!ctx2d) return;
-
-      const assembledImg = new Image();
-      const explodedImg = new Image();
-      assembledImg.src = '/assets/watch-gold-assembled.jpg';
-      explodedImg.src = '/assets/watch-gold-exploded.jpg';
-
-      let loadedCount = 0;
-      let currentProgress =
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.52 : 0;
-
-      const drawContain = (
-        img: HTMLImageElement,
-        rect: DOMRect,
-        alpha: number,
-        scale: number,
-        yOffset: number
-      ) => {
-        if (alpha <= 0.005 || !img.complete || img.naturalWidth === 0) return;
-        const imgAspect = img.naturalWidth / img.naturalHeight;
-        const maxH = rect.height * 0.96;
-        const maxW = rect.width * 0.96;
-        let drawH = maxH;
-        let drawW = drawH * imgAspect;
-        if (drawW > maxW) {
-          drawW = maxW;
-          drawH = drawW / imgAspect;
-        }
-
-        const dw = drawW * scale;
-        const dh = drawH * scale;
-        const dx = (rect.width - dw) / 2;
-        const dy = (rect.height - dh) / 2 + yOffset;
-
-        ctx2d.save();
-        ctx2d.globalAlpha = alpha;
-        ctx2d.drawImage(img, dx, dy, dw, dh);
-        ctx2d.restore();
-      };
-
-      const renderFrame = (p: number) => {
-        if (loadedCount < 2) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return;
-
-        const targetW = Math.round(rect.width * dpr);
-        const targetH = Math.round(rect.height * dpr);
-        if (canvas.width !== targetW || canvas.height !== targetH) {
-          canvas.width = targetW;
-          canvas.height = targetH;
-        }
-
-        ctx2d.save();
-        ctx2d.scale(dpr, dpr);
-        ctx2d.clearRect(0, 0, rect.width, rect.height);
-
-        const factor = getExplosionFactor(p);
-
-        // Warm champagne studio spotlight
-        const grad = ctx2d.createRadialGradient(
-          rect.width / 2,
-          rect.height / 2,
-          20,
-          rect.width / 2,
-          rect.height / 2,
-          Math.min(rect.width, rect.height) * 0.52
-        );
-        grad.addColorStop(0, `rgba(201, 169, 110, ${0.09 + factor * 0.11})`);
-        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx2d.fillStyle = grad;
-        ctx2d.fillRect(0, 0, rect.width, rect.height);
-
-        // 0-15% & 90-100%: 100% Assembled 3/4 curved-bracelet watch
-        // 45-60%: 100% Benchmark 3/4 exploded view
-        // Tighter S-curve blend minimizes mid-transition overlap
-        const assembledAlpha = Math.max(0, 1 - Math.pow(factor, 0.85));
-        const explodedAlpha = Math.pow(factor, 1.15);
-
-        drawContain(
-          assembledImg,
-          rect,
-          assembledAlpha,
-          0.92 + factor * 0.06,
-          factor * -10
-        );
-        drawContain(
-          explodedImg,
-          rect,
-          explodedAlpha,
-          0.94 + factor * 0.06,
-          (1 - factor) * 14
-        );
-
-        ctx2d.restore();
-      };
-
-      const onImgLoad = () => {
-        loadedCount += 1;
-        if (loadedCount === 2) {
-          renderFrame(currentProgress);
-        }
-      };
-      assembledImg.onload = onImgLoad;
-      explodedImg.onload = onImgLoad;
-
+      if (!section) return;
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReduced) {
-        return;
-      }
+      if (prefersReduced) return;
 
       const st = ScrollTrigger.create({
         trigger: section,
         start: 'top top',
-        end: '+=200%',
+        end: '+=210%',
         pin: true,
         scrub: true,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         refreshPriority: 1,
         onUpdate: (self) => {
-          currentProgress = self.progress;
           setProgress(self.progress);
-          renderFrame(self.progress);
         },
       });
 
-      let resizeTimer: number | undefined;
-      const handleResize = () => {
-        window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(() => {
-          ScrollTrigger.refresh();
-          renderFrame(currentProgress);
-        }, 150);
-      };
-      window.addEventListener('resize', handleResize);
-
       return () => {
-        window.removeEventListener('resize', handleResize);
-        window.clearTimeout(resizeTimer);
         st.kill(false);
       };
     },
     { scope: wrapperRef }
   );
 
+  const factor = getExplosionFactor(progress);
   const stageLabel = getStageLabel(progress);
-  const activeCallout =
-    EXPLODED_CALLOUTS.find(
-      (c) => progress >= c.scrollRange[0] && progress < c.scrollRange[1]
-    ) ?? EXPLODED_CALLOUTS[EXPLODED_CALLOUTS.length - 1];
+
+  // Crisp S-curve optical crossfade between Assembled and Exploded studio photographs
+  const explodedOpacity = Math.pow(factor, 1.05);
+  const assembledOpacity = Math.max(0, 1 - Math.pow(factor, 0.9));
 
   return (
     <div ref={wrapperRef}>
       <section
         id="architecture"
         ref={sectionRef}
-        className="relative flex min-h-screen w-full items-center overflow-hidden border-t border-white/10 bg-[#17171A] py-12 text-[#F6F2EA]"
+        className="relative flex min-h-screen w-full flex-col justify-center overflow-hidden border-t border-white/10 bg-[#070709] pt-20 text-[#F6F2EA]"
       >
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
-          {/* Left Column: Editorial Typography */}
-          <div className="order-2 flex flex-col justify-center lg:order-1 lg:col-span-5">
-            <div className="font-mono-tech mb-5 flex items-center gap-3 text-[clamp(12px,1vw,14px)] tracking-[0.2em] text-[#C9A96E] uppercase">
+        {/* Top Editorial Header Overlay */}
+        <div className="pointer-events-none relative z-20 mx-auto flex w-full max-w-7xl items-end justify-between px-5 pb-3 sm:px-8 lg:px-12">
+          <div>
+            <div className="font-mono-tech flex items-center gap-3 text-xs tracking-[0.22em] text-[#C9A96E] uppercase">
               <span>{stageLabel}</span>
               <span className="h-px w-8 bg-[#C9A96E]/60" />
-              <span className="text-[clamp(14px,1.2vw,18px)] font-semibold text-[#F6F2EA]">
-                {Math.round(progress * 100)}%
-              </span>
+              <span className="font-semibold text-[#F6F2EA]">{Math.round(progress * 100)}%</span>
             </div>
-
-            <h2 className="font-display text-[clamp(2.5rem,5vw,5rem)] leading-[0.98] font-normal tracking-[-0.02em] text-[#F6F2EA]">
-              Crafted in{' '}
-              <span className="italic text-[#C9A96E]">Layers.</span>
+            <h2 className="font-display mt-1.5 text-[clamp(2rem,3.8vw,3.5rem)] leading-[1.0] font-normal tracking-[-0.02em] text-[#F6F2EA]">
+              Crafted in <span className="italic text-[#C9A96E]">Layers.</span>
             </h2>
+          </div>
+        </div>
 
-            {/* Synchronized Single Editorial Callout */}
-            <div className="mt-8 border-l-2 border-[#C9A96E]/70 pl-6 transition-all duration-300">
-              <div className="font-mono-tech text-[clamp(13px,1.15vw,16px)] font-medium tracking-[0.16em] text-[#C9A96E] uppercase">
-                {activeCallout.index} · {activeCallout.title}
-              </div>
-              <p className="mt-3 text-[clamp(16px,1.35vw,20px)] leading-[1.65] text-[#EDE7DC]">
-                {activeCallout.detail}
-              </p>
-            </div>
+        {/* Full-Bleed 16:9 Photorealistic Studio Stage */}
+        <div className="relative mx-auto w-full max-w-[1440px] aspect-[16/9] max-h-[88vh] overflow-hidden">
+          {/* Assembled Ultra-Realistic Midnight Blue Watch */}
+          <img
+            src="/assets/watch-blue-assembled-dark.jpg"
+            alt="POEDAGAR Midnight Blue Sunburst 50M — Assembled"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-75 will-change-transform"
+            style={{
+              opacity: assembledOpacity,
+              transform: `scale(${1 + factor * 0.04}) translateY(${factor * -10}px)`,
+            }}
+          />
 
-            {/* Minimal Hairline Progress */}
-            <div className="mt-9 grid grid-cols-4 gap-3">
-              {EXPLODED_CALLOUTS.map((callout) => {
-                const isActive = activeCallout.id === callout.id;
-                return (
+          {/* Exploded Ultra-Realistic Midnight Blue Watch */}
+          <img
+            src="/assets/watch-blue-exploded-dark.jpg"
+            alt="POEDAGAR Midnight Blue Sunburst 50M — Exploded View"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-75 will-change-transform"
+            style={{
+              opacity: explodedOpacity,
+              transform: `scale(${1.03 - factor * 0.03}) translateY(${(1 - factor) * 12}px)`,
+            }}
+          />
+
+          {/* Subtle edge vignette to blend seamlessly into dark canvas */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/65" />
+
+          {/* Animated Desktop Leader Lines & Luxury Callout Cards (Right Side) */}
+          <div className="pointer-events-none absolute inset-0 hidden md:block">
+            {LAYER_CALLOUTS.map((item) => {
+              const localVis = Math.max(0, Math.min(1, (factor - item.threshold * 0.45) / 0.35));
+              return (
+                <div
+                  key={item.id}
+                  className="absolute left-0 right-0 flex items-center"
+                  style={{
+                    top: `${item.yPct}%`,
+                    transform: 'translateY(-50%)',
+                    opacity: localVis,
+                  }}
+                >
+                  {/* Glowing anchor dot on the watch layer */}
                   <div
-                    key={callout.id}
-                    className={`border-t-2 pt-2.5 transition-colors ${
-                      isActive ? 'border-[#C9A96E]' : 'border-white/20'
-                    }`}
+                    className="absolute h-2 w-2 rounded-full bg-[#E5C98E] shadow-[0_0_10px_#C9A96E]"
+                    style={{ left: `${item.dotX}%` }}
+                  />
+                  {/* Hairline horizontal gold leader line */}
+                  <div
+                    className="absolute h-px origin-left bg-gradient-to-r from-[#E5C98E] to-[#C9A96E]/55"
+                    style={{
+                      left: `${item.dotX + 0.6}%`,
+                      width: `${60 - item.dotX}%`,
+                      transform: `scaleX(${localVis})`,
+                    }}
+                  />
+                  {/* Luxury Framed Callout Box */}
+                  <div
+                    className="absolute border border-[#C9A96E]/45 bg-[#0C0C10]/82 px-4 py-2 backdrop-blur-md"
+                    style={{
+                      left: '61%',
+                      width: '32%',
+                      maxWidth: '370px',
+                      transform: `translateX(${(1 - localVis) * 16}px)`,
+                    }}
                   >
-                    <div
-                      className={`font-mono-tech text-[clamp(12px,1vw,14px)] font-medium tracking-[0.14em] ${
-                        isActive ? 'text-[#C9A96E]' : 'text-[#D8D2C7]/70'
-                      }`}
-                    >
-                      {callout.index}
+                    <div className="font-display text-[clamp(13px,1.15vw,18px)] tracking-[0.14em] text-[#F6F2EA] uppercase">
+                      {item.title}
+                    </div>
+                    <div className="font-mono-tech mt-0.5 text-[clamp(11px,0.85vw,13px)] tracking-[0.1em] text-[#D8D2C7]/85 uppercase">
+                      {item.spec}
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
-            <p className="mt-7 text-[clamp(12px,0.95vw,14px)] leading-relaxed text-[#D8D2C7]/80">
-              Illustrative component study; internal movement visuals are editorial representations.
-            </p>
+        {/* Mobile Compact Spec Strip + Illustrative Disclaimer */}
+        <div className="relative z-20 mx-auto w-full max-w-7xl px-5 pb-6 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-2 gap-2 md:hidden">
+            {LAYER_CALLOUTS.map((item) => (
+              <div
+                key={item.id}
+                className="border border-[#C9A96E]/30 bg-[#0C0C10]/90 px-3 py-2"
+              >
+                <div className="font-display text-xs tracking-[0.12em] text-[#C9A96E] uppercase">
+                  {item.title}
+                </div>
+                <div className="font-mono-tech mt-0.5 text-[11px] text-[#D8D2C7]/85">
+                  {item.spec}
+                </div>
+              </div>
+            ))}
           </div>
 
-          {/* Right Column: Dominant 3/4 Angled Watch Canvas */}
-          <div className="order-1 relative flex h-[54vh] min-h-[380px] w-full items-center justify-center sm:h-[66vh] lg:order-2 lg:col-span-7 lg:h-[86vh]">
-            <canvas
-              ref={canvasRef}
-              aria-label="Scroll-controlled three-quarter exploded and assembled POEDAGAR watch"
-              className="h-full w-full mix-blend-lighten"
-            />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-[#D8D2C7]/65">
+            <span>
+              Illustrative internal movement visualization; exterior case, dial, crystal, and bracelet match the POEDAGAR Midnight Blue 50M edition.
+            </span>
+            <span className="font-mono-tech text-[#C9A96E]">
+              5 ATM (50M) · Stainless Steel · Quartz
+            </span>
           </div>
         </div>
       </section>
