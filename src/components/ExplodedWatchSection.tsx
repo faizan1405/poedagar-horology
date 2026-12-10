@@ -283,64 +283,88 @@ export function ExplodedWatchSection() {
                     style={{ left: `${item.dotX}%`, top: '50%' }}
                   >
                     <span
-                      className={`absolute -inset-1.5 rounded-full border border-[#E5C98E]/70 ${
-                        isCurrent ? 'animate-ping' : 'opacity-40'
+                      className={`absolute -inset-2.5 rounded-full border-2 border-[#E5C98E]/80 ${
+                        isCurrent ? 'animate-ping' : 'opacity-35'
                       }`}
                     />
-                    <span className="relative block h-2.5 w-2.5 rounded-full bg-[#E5C98E] shadow-[0_0_12px_#C9A96E]" />
+                    <span className="relative block h-3 w-3 rounded-full border border-[#070709] bg-[#F3D99B] shadow-[0_0_16px_#E5C98E]" />
                   </div>
 
-                  {/* Crisp SVG directional arrow pointing left at the watch component */}
+                  {/* Bold SVG directional arrow with traveling gold pulse pointing at the component */}
                   <svg
                     className="absolute overflow-visible"
                     style={{
-                      left: `${item.dotX + 0.9}%`,
-                      width: `${60.2 - item.dotX}%`,
-                      height: '20px',
+                      left: `${item.dotX + 1.1}%`,
+                      width: `${59.8 - item.dotX}%`,
+                      height: '32px',
                       top: '50%',
                       transform: `translateY(-50%) scaleX(${localVis})`,
                       transformOrigin: 'right center',
                     }}
-                    viewBox="0 0 120 20"
+                    viewBox="0 0 180 32"
                     preserveAspectRatio="none"
                   >
-                    {/* Left-pointing directional arrowhead */}
-                    <polygon points="0,10 10,5 10,15" fill="#E5C98E" />
-                    {/* Crisp gold pointer shaft */}
+                    {/* Sharp luxury chevron arrowhead pointing left at the watch part */}
+                    <polygon points="0,16 18,7 13,16 18,25" fill="#F3D99B" />
+                    {/* Base gold shaft */}
                     <line
-                      x1="9"
-                      y1="10"
-                      x2="120"
-                      y2="10"
-                      stroke="#E5C98E"
-                      strokeWidth="1.4"
-                      strokeDasharray={isCurrent ? 'none' : 'none'}
+                      x1="12"
+                      y1="16"
+                      x2="180"
+                      y2="16"
+                      stroke="rgba(229, 201, 142, 0.55)"
+                      strokeWidth="2"
                     />
+                    {/* Animated flowing gold shimmer dash along the arrow */}
+                    <line
+                      x1="12"
+                      y1="16"
+                      x2="180"
+                      y2="16"
+                      stroke="#FFF2CC"
+                      strokeWidth="2.4"
+                      strokeDasharray="18 28"
+                    >
+                      <animate
+                        attributeName="stroke-dashoffset"
+                        from="0"
+                        to="46"
+                        dur={isCurrent ? '1.1s' : '2.4s'}
+                        repeatCount="indefinite"
+                      />
+                    </line>
                   </svg>
 
-                  {/* Luxury Framed Component Callout Card */}
+                  {/* Luxury Framed Component Callout Card with Blur-to-Sharp Slide-In */}
                   <div
-                    className={`absolute border px-4 py-2 backdrop-blur-md transition-all duration-300 ${
+                    className={`absolute border border-l-[3px] px-4 py-2.5 backdrop-blur-md transition-all duration-300 ${
                       isCurrent
-                        ? 'border-[#E5C98E] bg-[#141318]/92 shadow-[0_0_24px_rgba(201,169,110,0.22)]'
-                        : 'border-[#C9A96E]/40 bg-[#0C0C10]/82'
+                        ? 'border-[#E5C98E] border-l-[#FFF2CC] bg-[#16151C]/95 shadow-[0_0_28px_rgba(229,201,142,0.3)]'
+                        : 'border-[#C9A96E]/45 border-l-[#E5C98E] bg-[#0C0C10]/85'
                     }`}
                     style={{
-                      left: '61.2%',
-                      width: '32%',
-                      maxWidth: '370px',
-                      transform: `translateX(${(1 - localVis) * 20}px) scale(${isCurrent ? 1.02 : 1})`,
+                      left: '61%',
+                      width: '33%',
+                      maxWidth: '380px',
+                      filter: `blur(${((1 - localVis) * 6).toFixed(1)}px)`,
+                      transform: `translateX(${(1 - localVis) * 42}px) scale(${isCurrent ? 1.03 : 1})`,
                     }}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-[clamp(13px,1.15vw,18px)] tracking-[0.14em] text-[#F6F2EA] uppercase">
+                      <span className="font-display text-[clamp(14px,1.2vw,19px)] font-medium tracking-[0.14em] text-[#F6F2EA] uppercase">
                         {item.title}
                       </span>
-                      <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[#C9A96E]">
+                      <span
+                        className={`font-mono-tech px-1.5 py-0.5 text-[10px] tracking-[0.18em] ${
+                          isCurrent
+                            ? 'bg-[#E5C98E] font-semibold text-[#0A0A0D]'
+                            : 'border border-[#C9A96E]/40 text-[#C9A96E]'
+                        }`}
+                      >
                         0{idx + 1}
                       </span>
                     </div>
-                    <div className="font-mono-tech mt-0.5 text-[clamp(11px,0.85vw,13px)] tracking-[0.1em] text-[#D8D2C7]/85 uppercase">
+                    <div className="font-mono-tech mt-1 text-[clamp(11px,0.88vw,13px)] tracking-[0.09em] text-[#E5DFD3]/90 uppercase">
                       {item.spec}
                     </div>
                   </div>
