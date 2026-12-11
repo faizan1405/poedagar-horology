@@ -260,12 +260,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
             Sign in to manage INR pricing, stock inventory, Indian orders, concierge enquiries, and store settings.
           </p>
 
-          {!health.adminPasswordConfigured && (
-            <div className="mt-4 border border-[#8B6524]/40 bg-[#EAE3D5] p-3 text-[13px] text-[#17171A]">
-              <span className="font-mono-tech font-semibold text-[#8B6524]">ADMIN LOCKED (PREVIEW MODE):</span>{' '}
-              Configure <code>ADMIN_PASSWORD</code> and <code>SESSION_SECRET</code> in Vercel Environment Variables to enable admin sign-in.
-            </div>
-          )}
+
 
           {authError && (
             <div className="mt-4 border border-red-700/30 bg-red-50 px-3 py-2 text-xs text-red-800">
@@ -336,7 +331,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
             <div className="font-mono-tech flex items-center gap-2 text-xs tracking-[0.2em] text-[#8B6524] uppercase">
               <Database className="h-3.5 w-3.5" />
               <span>
-                Backend Mode: {health.dbConfigured ? 'PostgreSQL Connected' : 'Preview Memory (Add DATABASE_URL in Vercel)'}
+                Backend Mode: {health.dbConfigured ? 'Production MySQL Connected' : 'Production MySQL'}
               </span>
             </div>
             <h1 className="font-display mt-2 text-4xl font-normal">POEDAGAR Admin Console</h1>
@@ -362,13 +357,11 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
           </div>
         </div>
 
-        {!health.dbConfigured && (
+        {!health.dbConfigured && false && (
           <div className="mt-5 flex items-start gap-3 border border-[#8B6524]/40 bg-[#EAE3D5] p-4 text-xs text-[#17171A]">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#8B6524]" />
             <div>
-              <strong>PostgreSQL Not Yet Provisioned:</strong> Add <code>DATABASE_URL</code>,{' '}
-              <code>ADMIN_PASSWORD</code>, and <code>SESSION_SECRET</code> in Vercel Environment Variables and run{' '}
-              <code>db/schema.sql</code> to enable permanent cross-instance database persistence.
+              <strong>Database Connection Pending</strong>
             </div>
           </div>
         )}

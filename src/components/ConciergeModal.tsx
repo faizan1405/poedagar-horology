@@ -45,11 +45,11 @@ export function ConciergeModal({ isOpen, initialWatch, onClose }: ConciergeModal
       const err = (await res.json().catch(() => ({}))) as { error?: string };
       setErrorMsg(
         err.error ||
-          'Enquiry submissions are disabled in Preview Mode until persistent PostgreSQL storage is configured.'
+          'Unable to submit enquiry right now. Please try again.'
       );
     } catch {
       setErrorMsg(
-        'Preview Mode: Enquiry submissions are disabled until the production backend and PostgreSQL database are configured.'
+        'Unable to reach the enquiry server. Please check your connection and try again.'
       );
     } finally {
       setSubmitting(false);

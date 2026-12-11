@@ -198,17 +198,17 @@ export function CartDrawer({ onOrderCompleted }: { onOrderCompleted?: () => void
         const err = (await res.json().catch(() => ({}))) as { error?: string };
         setErrorMsg(
           err.error ||
-            'Order submissions are disabled in Preview Mode until persistent PostgreSQL storage is configured.'
+            'Unable to process order right now. Please try again.'
         );
         return;
       }
 
       setErrorMsg(
-        'Preview Mode: Order submissions are disabled until the production /api/orders backend and PostgreSQL database are configured.'
+        'Unable to reach the order server. Please try again.'
       );
     } catch {
       setErrorMsg(
-        'Preview Mode: Unable to reach the order server. Real order submissions are disabled until persistent storage is configured.'
+        'Unable to reach the order server. Please check your connection and try again.'
       );
     } finally {
       setSubmitting(false);
