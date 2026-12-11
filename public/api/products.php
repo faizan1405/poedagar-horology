@@ -27,6 +27,9 @@ function map_product(array $r): array {
         'specs' => json_decode($r['specs_json'], true) ?: [],
         'macroHighlights' => json_decode($r['macro_highlights_json'], true) ?: [],
         'specDisclaimer' => $r['spec_disclaimer'],
+        'seoTitle' => $r['seo_title'] ?? '',
+        'seoDescription' => $r['seo_description'] ?? '',
+        'seoKeywords' => $r['seo_keywords'] ?? '',
     ];
 }
 
@@ -43,6 +46,9 @@ if ($method === 'POST' || $method === 'PATCH') {
     if (!is_admin_authenticated()) {
         send_json(401, ['error' => 'Unauthorized']);
     }
+    try {
+        $pdo->exec("ALTER TABLE products ADD COLUMN IF NOT EXISTS seo_title VARCHAR(255) NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS seo_description TEXT NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS seo_keywords VARCHAR(512) NOT NULL DEFAULT ''");
+    } catch (Throwable $e) {}
     $b = read_json();
     $id = trim((string)($b['id'] ?? ''));
     if ($method === 'POST' && !$id) {
@@ -69,8 +75,8 @@ if ($method === 'POST' || $method === 'PATCH') {
             id, slug, edition_index, name, subtitle, tagline, editorial_story,
             dial_color, bezel_finish, bracelet_finish, accent_hex,
             price_paise, discount_paise, is_demo_price, stock_qty, is_archived,
-            primary_image, gallery_json, specs_json, macro_highlights_json, spec_disclaimer
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            primary_image, gallery_json, specs_json, macro_highlights_json, spec_disclaimer, seo_title, seo_description, seo_keywords
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         ON DUPLICATE KEY UPDATE
             name=VALUES(name), subtitle=VALUES(subtitle), tagline=VALUES(tagline),
             editorial_story=VALUES(editorial_story), dial_color=VALUES(dial_color),
@@ -79,7 +85,8 @@ if ($method === 'POST' || $method === 'PATCH') {
             discount_paise=VALUES(discount_paise), is_demo_price=VALUES(is_demo_price),
             stock_qty=VALUES(stock_qty), is_archived=VALUES(is_archived),
             primary_image=VALUES(primary_image), gallery_json=VALUES(gallery_json),
-            specs_json=VALUES(specs_json)
+            specs_json=VALUES(specs_json),
+            seo_title=VALUES(seo_title), seo_description=VALUES(seo_description), seo_keywords=VALUES(seo_keywords)
     ");
 
     $stmt->execute([
@@ -104,6 +111,9 @@ if ($method === 'POST' || $method === 'PATCH') {
         isset($b['specs']) ? json_encode($b['specs']) : ($cur['specs_json'] ?? '[]'),
         $cur['macro_highlights_json'] ?? '[]',
         $cur['spec_disclaimer'] ?? 'Specifications are based on current catalog documentation.',
+        trim((string)($b['seoTitle'] ?? ($cur['seo_title'] ?? ''))),
+        trim((string)($b['seoDescription'] ?? ($cur['seo_description'] ?? ''))),
+        trim((string)($b['seoKeywords'] ?? ($cur['seo_keywords'] ?? ''))),
     ]);
 
     $saved = $pdo->prepare("SELECT * FROM products WHERE id = ? LIMIT 1");

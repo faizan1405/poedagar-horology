@@ -100,6 +100,12 @@ export function Footer({
               Cancellation
             </a>
             <a
+              href="#/blog"
+              className="font-mono-tech text-[#D8D2C7] hover:text-[#C9A96E] hover:underline"
+            >
+              Journal
+            </a>
+            <a
               href="#/track-order"
               className="font-mono-tech text-[#D8D2C7] hover:text-[#C9A96E] hover:underline"
             >

@@ -5,6 +5,7 @@ RewriteEngine On
 RewriteRule ^api/payments/razorpay/create-order/?$ api/payments/razorpay.php?action=create-order [L,QSA]
 RewriteRule ^api/payments/razorpay/verify/?$ api/payments/razorpay.php?action=verify [L,QSA]
 RewriteRule ^api/admin/auth/?$ api/admin/auth.php [L,QSA]
+RewriteRule ^api/blogs/?$ api/blogs.php [L,QSA]
 RewriteRule ^api/orders/track/?$ api/orders/track.php [L,QSA]
 RewriteRule ^api/([a-zA-Z0-9_-]+)/?$ api/$1.php [L,QSA]
 

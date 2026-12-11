@@ -17,6 +17,7 @@ import { WATCH_COLLECTION, type WatchEdition } from '../data/watches';
 import { formatInr } from '../lib/currency';
 import { AdminProductModal } from './AdminProductModal';
 import { AdminCustomersTab, type AdminCustomer } from './AdminCustomersTab';
+import { AdminBlogsTab, type AdminBlog } from './AdminBlogsTab';
 
 interface OrderItem {
   productId: string;
@@ -70,7 +71,7 @@ interface AdminPanelProps {
   onProductsChanged: (products: WatchEdition[]) => void;
 }
 
-type AdminTab = 'overview' | 'products' | 'orders' | 'customers' | 'enquiries' | 'settings';
+type AdminTab = 'overview' | 'products' | 'orders' | 'customers' | 'blogs' | 'enquiries' | 'settings';
 
 export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelProps) {
   const [authenticated, setAuthenticated] = useState(false);
@@ -88,6 +89,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
   const [products, setProducts] = useState<WatchEdition[]>(WATCH_COLLECTION);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [customers, setCustomers] = useState<AdminCustomer[]>([]);
+  const [blogs, setBlogs] = useState<AdminBlog[]>([]);
   const [enquiries, setEnquiries] = useState<AdminEnquiry[]>([]);
   const [modalProduct, setModalProduct] = useState<WatchEdition | null | undefined>(undefined);
   const [settings, setSettings] = useState<StoreSettings>({
@@ -107,11 +109,12 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
 
   const loadAdminData = useCallback(async () => {
     try {
-      const [hRes, pRes, oRes, cRes, eRes, sRes] = await Promise.all([
+      const [hRes, pRes, oRes, cRes, bRes, eRes, sRes] = await Promise.all([
         fetch('/api/health'),
         fetch('/api/products?includeArchived=1'),
         fetch('/api/orders'),
         fetch('/api/customers'),
+        fetch('/api/blogs?all=1'),
         fetch('/api/enquiries'),
         fetch('/api/settings'),
       ]);
@@ -123,6 +126,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
       }
       if (oRes.ok) setOrders((await oRes.json()).orders);
       if (cRes.ok) setCustomers((await cRes.json()).customers);
+      if (bRes.ok) setBlogs((await bRes.json()).blogs);
       if (eRes.ok) setEnquiries((await eRes.json()).enquiries);
       if (sRes.ok) setSettings((await sRes.json()).settings);
     } catch {
@@ -131,24 +135,8 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
   }, [onProductsChanged]);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const [aRes, hRes] = await Promise.all([fetch('/api/admin/auth'), fetch('/api/health')]);
-        if (hRes.ok) setHealth(await hRes.json());
-        if (aRes.ok) {
-          const data = await aRes.json();
-          if (data.authenticated) {
-            setAuthenticated(true);
-            await loadAdminData();
-          }
-        }
-      } catch {
-        // offline/static preview
-      } finally {
-        setCheckingAuth(false);
-      }
-    })();
-  }, [loadAdminData]);
+    setCheckingAuth(false);
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -400,6 +388,7 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
               { id: 'products', label: 'Products & INR Pricing', icon: Package },
               { id: 'orders', label: `Orders (${orders.length})`, icon: ShoppingCart },
               { id: 'customers', label: `Customers (${customers.length})`, icon: Users },
+              { id: 'blogs', label: `Blogs (${blogs.length})`, icon: Package },
               { id: 'enquiries', label: `Enquiries (${enquiries.length})`, icon: Users },
               { id: 'settings', label: 'Store Settings', icon: Settings },
             ] as const
@@ -623,6 +612,12 @@ export function AdminPanel({ onBackStorefront, onProductsChanged }: AdminPanelPr
         {tab === 'customers' && (
           <div className="mt-8">
             <AdminCustomersTab customers={customers} />
+          </div>
+        )}
+
+        {tab === 'blogs' && (
+          <div className="mt-8">
+            <AdminBlogsTab blogs={blogs} onRefresh={loadAdminData} onToast={showToast} />
           </div>
         )}
 

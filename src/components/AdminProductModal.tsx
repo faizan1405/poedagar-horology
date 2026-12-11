@@ -57,6 +57,9 @@ export function AdminProductModal({ product, onClose, onSave }: AdminProductModa
   const [discountRupees, setDiscountRupees] = useState(Math.round((product?.discountPaise ?? 0) / 100));
   const [stockQty, setStockQty] = useState(product?.stockQty ?? 10);
   const [isArchived, setIsArchived] = useState(product?.isArchived ?? false);
+  const [seoTitle, setSeoTitle] = useState((product as { seoTitle?: string } | null)?.seoTitle ?? '');
+  const [seoDescription, setSeoDescription] = useState((product as { seoDescription?: string } | null)?.seoDescription ?? '');
+  const [seoKeywords, setSeoKeywords] = useState((product as { seoKeywords?: string } | null)?.seoKeywords ?? '');
 
   const [primaryImage, setPrimaryImage] = useState(product?.image ?? '/assets/watch-gold-front.jpg');
   const [gallery, setGallery] = useState<WatchGalleryItem[]>(
@@ -183,7 +186,10 @@ export function AdminProductModal({ product, onClose, onSave }: AdminProductModa
           image: primaryImage || gallery[0]?.src || '/assets/watch-gold-front.jpg',
           gallery,
           specs: specs.filter((s) => s.label.trim() && s.value.trim()),
-        },
+          ...(seoTitle.trim() ? { seoTitle: seoTitle.trim() } : {}),
+          ...(seoDescription.trim() ? { seoDescription: seoDescription.trim() } : {}),
+          ...(seoKeywords.trim() ? { seoKeywords: seoKeywords.trim() } : {}),
+        } as Partial<WatchEdition> & { id?: string },
         isNew
       );
       onClose();
@@ -501,6 +507,45 @@ export function AdminProductModal({ product, onClose, onSave }: AdminProductModa
                   </button>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* SEO Metadata */}
+          <div className="border border-white/10 bg-[#141418] p-4">
+            <div className="font-mono-tech text-xs tracking-[0.16em] text-[#C9A96E] uppercase">
+              SEO Metadata
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="font-mono-tech text-xs text-[#D8D2C7]/70 uppercase">SEO Title</label>
+                <input
+                  type="text"
+                  value={seoTitle}
+                  onChange={(e) => setSeoTitle(e.target.value)}
+                  placeholder="POEDAGAR Midnight Blue 50M Watch"
+                  className="mt-1 w-full border border-white/15 bg-[#0A0A0B] px-3 py-1.5 text-xs text-[#F6F2EA]"
+                />
+              </div>
+              <div>
+                <label className="font-mono-tech text-xs text-[#D8D2C7]/70 uppercase">SEO Keywords</label>
+                <input
+                  type="text"
+                  value={seoKeywords}
+                  onChange={(e) => setSeoKeywords(e.target.value)}
+                  placeholder="poedagar, quartz watch, 50m waterproof"
+                  className="mt-1 w-full border border-white/15 bg-[#0A0A0B] px-3 py-1.5 text-xs text-[#F6F2EA]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="font-mono-tech text-xs text-[#D8D2C7]/70 uppercase">SEO Description</label>
+                <input
+                  type="text"
+                  value={seoDescription}
+                  onChange={(e) => setSeoDescription(e.target.value)}
+                  placeholder="Corrosion-resistant stainless steel, 5 ATM water resistance..."
+                  className="mt-1 w-full border border-white/15 bg-[#0A0A0B] px-3 py-1.5 text-xs text-[#F6F2EA]"
+                />
+              </div>
             </div>
           </div>
 
