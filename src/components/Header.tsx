@@ -62,6 +62,12 @@ export function Header({
           >
             Craftsmanship
           </button>
+          <a
+            href="#/blog"
+            className="nav-link-underline transition-colors hover:text-[#17171A]"
+          >
+            Blog
+          </a>
           <span className="h-3 w-px bg-[#17171A]/15" />
           {WATCH_COLLECTION.map((w) => (
             <button
@@ -161,6 +167,13 @@ export function Header({
               >
                 Craftsmanship
               </button>
+              <a
+                href="#/blog"
+                onClick={() => setMobileOpen(false)}
+                className="text-left hover:text-[#17171A]"
+              >
+                Blog
+              </a>
               <button
                 type="button"
                 onClick={() => {
